@@ -1,0 +1,16 @@
+{
+  "name": "glodrik-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "blume dev",
+    "build": "blume build",
+    "check": "blume doctor && blume validate --strict"
+  },
+  "dependencies": {
+    "blume": "2.2.7"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  }
+}

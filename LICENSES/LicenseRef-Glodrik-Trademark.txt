@@ -1,0 +1,4 @@
+Copyright © 2026 René Koch. All rights reserved.
+
+The Glodrik name, logos, wordmark and favicons are not licensed under the documentation's content license
+(CC BY 4.0) or code license (MIT). Using them requires written permission.

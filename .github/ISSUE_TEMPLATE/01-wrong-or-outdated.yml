@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+---
+name: Wrong or outdated
+description: Report a page that says something Glodrik doesn't do, or no longer does.
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Search
+        [existing issues](https://github.com/glodrik-forge/docs/issues?q=is%3Aissue)
+        before opening a new one. Remove passwords, tokens, private URLs, and sensitive logs before posting.
+  - type: input
+    id: page
+    attributes:
+      label: Page URL
+      description: The page on docs.glodrik.com, with the heading if it's a long page.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Glodrik version
+      description: Use the release version, image tag, or commit if known.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What the page says
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What Glodrik does instead
+      description: Include the exact error message or output if there was one.
+    validations:
+      required: true
+...

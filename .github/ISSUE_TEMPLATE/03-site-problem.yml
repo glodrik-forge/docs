@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+---
+name: Site problem
+description: Report a broken link, search result, layout or other problem with the documentation site itself.
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Search
+        [existing issues](https://github.com/glodrik-forge/docs/issues?q=is%3Aissue)
+        before opening a new one. Remove passwords, tokens, private URLs, and sensitive logs before posting.
+  - type: input
+    id: page
+    attributes:
+      label: Page URL
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      description: Include these if the problem affects how a page looks or behaves.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens
+      description: The steps that show the problem, and what you expected instead.
+    validations:
+      required: true
+...

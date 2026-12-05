@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+---
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/glodrik-forge/glodrik/security/policy
+    about: Follow the private reporting instructions for vulnerabilities.
+  - name: Glodrik issues and questions
+    url: https://github.com/glodrik-forge/glodrik/issues/new/choose
+    about: Use this for the automation platform itself, including its web interface.
+  - name: glodrik.report collection issues
+    url: https://github.com/glodrik-forge/ansible-collection-glodrik.report/issues/new/choose
+    about: Use this for the Ansible collection that reports external runs to Glodrik.
+...

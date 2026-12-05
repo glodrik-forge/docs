@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 René Koch
+# SPDX-License-Identifier: MIT
+# Licenses of the files that can't carry license lines of their own (README.md, "License").
+version = 1
+
+# The documentation's text and images.
+[[annotations]]
+path = ["docs/**", "README.md"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 René Koch"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# The site's code and configuration.
+[[annotations]]
+path = [".gitignore", "AGENTS.md", "package.json", "package-lock.json", "renovate.json"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 René Koch"
+SPDX-License-Identifier = "MIT"
+
+# Glodrik's logo and favicon: all rights reserved, under neither license.
+[[annotations]]
+path = ["public/glodrik-mark.webp", "public/icon.png"]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 René Koch"
+SPDX-License-Identifier = "LicenseRef-Glodrik-Trademark"
