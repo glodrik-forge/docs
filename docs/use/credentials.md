@@ -1,0 +1,18 @@
+---
+title: Credentials
+description: Store reusable authentication material and give jobs only what they need.
+---
+
+Open **Credentials**, create a credential with an appropriate owner, and choose its type according to where it will be used.
+
+| I need to… | Configure |
+| --- | --- |
+| Clone a private repository | A source control credential on the project. |
+| Connect to an SSH target | A machine credential at the appropriate inventory, host, or default scope. |
+| Decrypt Ansible Vault data | A Vault credential with the vault ID expected by the files or values. |
+| Authenticate an inventory plugin or cloud playbook | An application credential matching the plugin, or an environment credential where supported. |
+| Reach a service behind a proxy or using a private CA | The applicable proxy or certificate authority credential where Glodrik exposes that field. |
+
+Give users permission to use a credential for the intended resource. Limit permission to edit or rotate it. If a form omits an expected credential, check its type, organization, and the user's access. When replacing a credential, inspect its usage first and verify a run with the replacement.
+
+Glodrik masks known secrets in job output. Use Ansible's `no_log: true` on tasks that handle sensitive data, and avoid printing passwords or tokens from playbooks.

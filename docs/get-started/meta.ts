@@ -2,4 +2,7 @@
 // SPDX-License-Identifier: MIT
 import { defineMeta } from "blume";
 
-export default defineMeta({ title: "Get started" });
+export default defineMeta({
+  title: "Get started",
+  pages: ["index", "install", "first-job"],
+});

@@ -1,6 +1,14 @@
 ---
 title: Administration
-description: Settings, sign-in, backup and restore, and upgrades.
+description: Maintain an instance, manage access, and connect external services.
 sidebar:
   label: Overview
 ---
+
+- [Operate a Glodrik instance](/administration/operate) for services, workers, settings, and audit history.
+- [Back up, restore, and update](/administration/backup-and-upgrade) before changing an installation.
+- [Configure single sign-on](/administration/single-sign-on) to connect an OpenID Connect provider.
+- [Set up a gateway](/administration/gateways) for SSH targets in a separate network.
+- [Configure notification destinations](/administration/notification-destinations) for email, Slack, and Microsoft Teams.
+
+See [Organizations and access](/concepts/access) to give teams and groups access to automation. See [Install with Podman](/get-started/install) to set up a new instance.

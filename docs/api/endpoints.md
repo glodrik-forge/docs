@@ -1,0 +1,25 @@
+---
+title: Resource endpoints
+description: Find the REST endpoint for common operations.
+---
+
+Paths are relative to the instance's base URL. Use the same instance's `/api/docs` for supported filters and request schemas.
+
+| Task | Method and path |
+| --- | --- |
+| Identify the signed-in user | `GET /api/me` |
+| Search visible resources | `GET /api/search?q=patch` |
+| List projects | `GET /api/projects` |
+| Start a project sync | `POST /api/projects/{id}/sync` |
+| Browse discovered project content | `GET /api/projects/{id}/content` |
+| List inventories, hosts, and sources | `GET /api/inventories`, `GET /api/inventories/{id}/hosts`, `GET /api/inventories/{id}/sources` |
+| Sync an inventory source | `POST /api/inventories/{inventory_id}/sources/{source_id}/sync` |
+| List available execution environments | `GET /api/execution-environments` |
+| List templates and launch one | `GET /api/templates`, `POST /api/templates/{id}/launch` |
+| Validate a survey definition | `POST /api/surveys/check` |
+| Query job history | `GET /api/job-runs` |
+| Read job details and stored output | `GET /api/jobs/{id}`, `GET /api/jobs/{id}/events` |
+| List schedules or preview their recurrence | `GET /api/schedules`, `POST /api/schedules/preview` |
+| Review audit events | `GET /api/audit` |
+
+Job launches and syncs return a job record. Poll or stream that job to determine the outcome. A successful response from the launch endpoint means the API accepted the request.

@@ -8,7 +8,13 @@ export default defineConfig({
   logo: { image: "/glodrik-mark.webp", text: "Glodrik" },
   content: { root: "docs" },
   github: { owner: "glodrik-forge", repo: "docs" },
-  theme: { accent: "teal" },
+  theme: {
+    accent: { light: "#12666d", dark: "#78d6d1" },
+    radius: "sm",
+  },
+  navigation: {
+    actions: [{ label: "Glodrik website", href: "https://glodrik.com/" }],
+  },
   footer: {
     copyright: "© 2026 René Koch. Text under CC BY 4.0.",
   },

@@ -1,0 +1,26 @@
+/* SPDX-FileCopyrightText: 2026 René Koch
+ * SPDX-License-Identifier: MIT
+ */
+
+:root {
+  --blume-background: #f7f9fa;
+  --blume-foreground: #20272e;
+  --blume-muted: #e9edf0;
+  --blume-muted-foreground: #485762;
+  --blume-border: #cbd4db;
+  --blume-code-background: #eef2f4;
+  --blume-action: #28323b;
+  --blume-action-foreground: #fff;
+  --blume-content-width: 46rem;
+}
+
+:root[data-theme="dark"] {
+  --blume-background: #181b1d;
+  --blume-foreground: #f2f4f6;
+  --blume-muted: #222629;
+  --blume-muted-foreground: #bdc3ca;
+  --blume-border: #43484e;
+  --blume-code-background: #1e2326;
+  --blume-action: #d7dbe0;
+  --blume-action-foreground: #181b1d;
+}

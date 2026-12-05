@@ -2,4 +2,7 @@
 // SPDX-License-Identifier: MIT
 import { defineMeta } from "blume";
 
-export default defineMeta({ title: "API reference" });
+export default defineMeta({
+  title: "API reference",
+  pages: ["index", "authentication", "launch-and-monitor", "endpoints"],
+});
