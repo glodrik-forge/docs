@@ -23,7 +23,7 @@ Open the address it prints. Pages reload when you save. `npm run build` creates 
 | Home page | [`docs/index.md`](docs/index.md) |
 | Get started, concepts, using Glodrik, administration | [`docs/get-started/`](docs/get-started/), [`docs/concepts/`](docs/concepts/), [`docs/use/`](docs/use/), [`docs/administration/`](docs/administration/) |
 | CLI, `glodrik.report` collection, API reference | [`docs/cli/`](docs/cli/), [`docs/collection/`](docs/collection/), [`docs/api/`](docs/api/) |
-| Release notes | [`docs/release-notes/`](docs/release-notes/) |
+| Release notes | Taken from the GitHub releases of Glodrik and the collection at build time; the overview is [`docs/release-notes/`](docs/release-notes/) |
 | Section order | [`docs/meta.ts`](docs/meta.ts) |
 | Site settings | [`blume.config.ts`](blume.config.ts) |
 
@@ -45,4 +45,4 @@ Copyright © 2026 René Koch.
 - The documentation's text and images are [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Attribute reuses to René Koch and
   link to the original page.
 - The site's code and configuration are under the [MIT License](LICENSES/MIT.txt).
-- All rights reserved for the Glodrik logo and favicon.
+- All rights reserved for the Glodrik logo and favicon, including where they appear in screenshots.

@@ -10,12 +10,14 @@ description: Manage hosts, groups, variables, and synchronized inventory sources
 3. Use **Groups** to organize hosts and share variables. Select applicable machine credentials and gateways for your hosts.
 4. Check the effective variables for a host or group before a launch. Review where a value came from when the same key appears at several levels.
 
+[![Inventory Hosts table with the address, origin, and last job result for each demo host. One host is marked unreachable.](/media/screenshots/inventory.webp)](/media/screenshots/inventory.webp)
+
 ## Sync from a source
 
 Open the inventory's **Sources** tab. Add a project-backed source by selecting a project and a file, directory, or inventory plugin configuration from it. Select the execution environment and any credentials the plugin needs.
 
-Development builds with built-in sources also offer NetBox, Foreman or Red Hat Satellite, Amazon EC2, and Checkmk. Choose the source type, select the matching credential, and enter the plugin options shown on the form.
+Glodrik also has built-in sources for NetBox, Foreman or Red Hat Satellite, Amazon EC2, and Checkmk, which need no project. Choose the source type, select the matching credential, and enter the plugin options shown on the form.
 
 Run the source's sync, open its job for output, and check the imported hosts and groups. You can combine manually managed entries with multiple sources. Source order affects how overlapping variables are resolved. Edit data managed by a source at its origin, or review the variable layers when you need an inventory override.
 
-Use **Sync after project** to pick up project changes automatically or **Update on launch** to refresh before a job, subject to the source's cache setting. An inventory can also [schedule source syncs](/use/schedules).
+Use **Sync after the project** on a project-backed source to pick up project changes automatically or **Update on launch** to refresh before a job, subject to the source's cache setting. An inventory can also [schedule source syncs](/use/schedules).

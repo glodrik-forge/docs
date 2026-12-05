@@ -5,6 +5,8 @@ description: Run the web UI, API, worker, database, and HTTPS proxy on one Linux
 
 The installer uses development images, including pre-releases. Use it for evaluation and testing.
 
+See [Architecture](/concepts/architecture) for a diagram of what the installer runs.
+
 ## Prepare the host
 
 - Use an x86_64 Linux machine with systemd, Podman 5.6 or newer, and at least 3 GB of RAM and 20 GB of free disk space.
@@ -40,6 +42,14 @@ If GHCR requires authentication, run `podman login ghcr.io --authfile ~/.config/
 
 ## Configure HTTPS trust
 
-The installer generates a self-signed certificate. To use a trusted certificate, replace `tls.crt` (including its certificate chain) and `tls.key` in `~/.config/glodrik/tls` as the `glodrik` user. Follow the file permissions and proxy restart instructions in the [installer guide](https://github.com/glodrik-forge/glodrik/blob/main/install/podman/README.md#the-certificate). For clients using a private CA, configure the CA in the [CLI](/cli/setup) or [reporting callback](/collection/setup).
+The installer generates a self-signed certificate, so browsers show a warning. To use a trusted certificate, replace `tls.crt` (including its certificate chain) and `tls.key` in `~/.config/glodrik/tls` as the `glodrik` user, then restart the proxy:
+
+```sh
+chmod 644 ~/.config/glodrik/tls/tls.crt ~/.config/glodrik/tls/tls.key
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+systemctl --user restart glodrik-proxy
+```
+
+For clients using a private CA, configure the CA in the [CLI](/cli/setup) or [reporting callback](/collection/setup).
 
 Continue with [your first job](/get-started/first-job). If a service fails to start, see [Operate a Glodrik instance](/administration/operate).

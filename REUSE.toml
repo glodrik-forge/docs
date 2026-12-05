@@ -5,7 +5,7 @@ version = 1
 
 # The documentation's text and images.
 [[annotations]]
-path = ["docs/**", "README.md"]
+path = ["docs/**", "public/media/**", "README.md"]
 precedence = "closest"
 SPDX-FileCopyrightText = "2026 René Koch"
 SPDX-License-Identifier = "CC-BY-4.0"

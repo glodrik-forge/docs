@@ -13,7 +13,30 @@ As the gateway's `glodrik` user, create the destination directories:
 mkdir -p ~/.config/glodrik-gateway ~/.config/containers/systemd
 ```
 
-Copy `~/.config/glodrik/ca/user_ca.pub` from the Glodrik host to `~/.config/glodrik-gateway/user_ca.pub` on the gateway. Keep the CA private key on the Glodrik host. Copy the [gateway Quadlet file](https://github.com/glodrik-forge/glodrik/blob/main/install/podman/gateway/glodrik-gateway.container) to `~/.config/containers/systemd/`.
+Copy `~/.config/glodrik/ca/user_ca.pub` from the Glodrik host to `~/.config/glodrik-gateway/user_ca.pub` on the gateway. Never copy `user_ca`, the CA's private key. Then create the service:
+
+```sh
+cat > ~/.config/containers/systemd/glodrik-gateway.container <<'END'
+[Unit]
+Description=Glodrik gateway
+
+[Container]
+Image=ghcr.io/glodrik-forge/glodrik-gateway:latest
+ContainerName=glodrik-gateway
+Network=host
+UserNS=keep-id:uid=65532,gid=65532
+Volume=%h/.config/glodrik-gateway:/etc/glodrik-gateway:Z
+
+[Service]
+TimeoutStartSec=900
+Restart=always
+
+[Install]
+WantedBy=default.target
+END
+```
+
+The first start with a new image can take minutes while Podman prepares it for the user mapping.
 
 ```sh
 export XDG_RUNTIME_DIR=/run/user/$(id -u)

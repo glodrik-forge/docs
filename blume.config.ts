@@ -1,12 +1,27 @@
 // SPDX-FileCopyrightText: 2026 René Koch
 // SPDX-License-Identifier: MIT
 import { defineConfig } from "blume";
+import { filesystem, githubReleases } from "blume/sources";
 
 export default defineConfig({
   title: "Glodrik documentation",
   description: "Install, use and run Glodrik, the open-source Ansible automation platform.",
   logo: { image: "/glodrik-mark.webp", text: "Glodrik" },
-  content: { root: "docs" },
+  content: {
+    sources: [
+      filesystem({ root: "docs" }),
+      githubReleases({ prefix: "release-notes/glodrik", owner: "glodrik-forge", repo: "glodrik", prereleases: true }),
+      githubReleases({
+        prefix: "release-notes/collection",
+        owner: "glodrik-forge",
+        repo: "ansible-collection-glodrik.report",
+      }),
+    ],
+  },
+  changelog: {
+    title: "Release notes",
+    description: "Every release of Glodrik and the glodrik.report collection, newest first.",
+  },
   github: { owner: "glodrik-forge", repo: "docs" },
   theme: {
     accent: { light: "#12666d", dark: "#78d6d1" },

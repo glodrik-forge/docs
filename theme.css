@@ -24,3 +24,11 @@
   --blume-action: #d7dbe0;
   --blume-action-foreground: #181b1d;
 }
+
+.prose img[src^="/media/"] {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--blume-border);
+  border-radius: var(--blume-radius);
+}

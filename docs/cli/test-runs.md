@@ -3,7 +3,7 @@ title: Run from a working copy
 description: Inspect what will be uploaded and use an existing inventory on a worker.
 ---
 
-You need the **Tester** role on the team where the job will be recorded. By default this is the inventory's team. Use `--team` to choose another team you can test in.
+You need the **Tester** role on the team where the job will be recorded, and permission to use the inventory, the execution environment and the credentials. By default the job goes to the inventory's team. Use `--team` to choose another team you can test in. An inventory that belongs to the organization rather than a team always needs `--team`.
 
 From your working copy, list the resources you can use and preview the upload:
 
@@ -13,7 +13,7 @@ glodrik environments
 glodrik run playbooks/site.yml -i lab --ee creator-ee --list-files
 ```
 
-In a Git repository, the upload includes tracked files and unignored new files, including uncommitted changes. Outside a Git repository, it includes the working files except excluded directories such as common caches. The compressed upload limit is 50 MB. Check the list for credentials, local configuration, and large files before running.
+In a Git repository, the upload includes tracked files and unignored new files, including uncommitted changes. Outside a Git repository, it includes the working files except excluded directories such as common caches. The compressed upload may be at most 50 MB unless an administrator changed **Largest test run upload** in **Settings**. Check the list for credentials, local configuration, and large files before running.
 
 ```sh
 glodrik run playbooks/site.yml -i lab --ee creator-ee -l web1 -e version=1.2

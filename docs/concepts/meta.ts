@@ -4,5 +4,5 @@ import { defineMeta } from "blume";
 
 export default defineMeta({
   title: "Concepts",
-  pages: ["index", "resources", "access", "execution"],
+  pages: ["index", "architecture", "resources", "access", "execution"],
 });

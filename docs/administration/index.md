@@ -10,5 +10,6 @@ sidebar:
 - [Configure single sign-on](/administration/single-sign-on) to connect an OpenID Connect provider.
 - [Set up a gateway](/administration/gateways) for SSH targets in a separate network.
 - [Configure notification destinations](/administration/notification-destinations) for email, Slack, and Microsoft Teams.
+- [Environment variables](/administration/environment-variables) for settings made in the service's environment.
 
 See [Organizations and access](/concepts/access) to give teams and groups access to automation. See [Install with Podman](/get-started/install) to set up a new instance.

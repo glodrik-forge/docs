@@ -11,6 +11,8 @@ Rules for anyone, human or agent, changing docs.glodrik.com. Where things are is
   No purple, violet or lilac.
 - Text and images are CC BY 4.0, code and configuration MIT, the logo and favicon all rights reserved
   (`REUSE.toml`). New files get their license there or in their own lines; `reuse lint` checks it.
+- Release notes come from the GitHub releases of Glodrik and the collection (`blume.config.ts`); the workflow
+  rebuilds the site daily to pick up new ones. Don't write them by hand.
 - Developer docs stay in the [Glodrik repository](https://github.com/glodrik-forge/glodrik) (its `AGENTS.md` and
   component READMEs). This repository is for users and administrators.
 - Dependencies are pinned in `package.json` and `package-lock.json`; Renovate updates them and the GitHub Actions

@@ -9,7 +9,7 @@ Create a destination under **Notifications → New notifier**. Test it before at
 
 Choose **Email**, enter the SMTP server and port, and choose its transport security. Use the authentication and sender settings your SMTP server expects. Add recipients and send a test. Check both the notifier delivery history and the mail server if the test fails.
 
-For clickable job links, set the public URL under **Settings** and use an address the recipients can reach.
+Job links in messages use **Public address** under **Settings → General**. Check that recipients can reach it.
 
 ## Slack
 

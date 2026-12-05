@@ -5,6 +5,10 @@ description: Follow a run live, diagnose failures, and review past work.
 
 Open **Jobs** from the workspace, or the job history on a project or template. Use the available filters to narrow the list by status, target, trigger, or time. Select a run to see its recorded inputs and results.
 
+The **Output** tab lets you filter by host or task result. The **Hosts** and **Tasks** tabs summarize the run.
+
+[![Job Output tab showing host and result filters, Ansible task events, and the final play recap.](/media/screenshots/job.webp)](/media/screenshots/job.webp)
+
 ## Find the failure
 
 1. Open the job's output and look for the first failed or unreachable result.

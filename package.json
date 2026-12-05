@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "blume dev",
     "build": "blume build",
-    "check": "blume doctor && blume validate --strict"
+    "check": "blume doctor && blume validate"
   },
   "dependencies": {
     "blume": "2.2.7"

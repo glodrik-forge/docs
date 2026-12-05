@@ -8,6 +8,8 @@ name: Docs
     types: [opened, synchronize, reopened]
   push:
     branches: [main]
+  schedule:
+    - cron: "17 5 * * *"  # picks up new releases of Glodrik and the collection
   workflow_dispatch: {}
 
 permissions: {}
@@ -35,6 +37,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Build
         run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}  # reads the releases for the release notes
       - name: Check
         run: npm run check
       - name: Upload the docs

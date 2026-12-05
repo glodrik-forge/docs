@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 680" width="640" height="680" role="img" aria-labelledby="title description">
+  <title id="title">Single-host Glodrik architecture</title>
+  <desc id="description">Browsers and CLI clients reach the API through the HTTPS proxy and web frontend. The API stores data in PostgreSQL and exchanges work and events with the worker through Valkey. For each job, the worker starts an execution environment and, when the job connects to hosts over SSH, a connection broker. The broker holds the SSH credentials and opens the connections to the inventory hosts, directly or through a gateway; Ansible in the execution environment only uses them.</desc>
+  <style>
+    svg {
+      --canvas: #f7f9fa;
+      --host: #e9edf0;
+      --box: #fff;
+      --outline: #a7b3bd;
+      --ink: #20272e;
+      --muted: #485762;
+      --accent: #12666d;
+      --highlight: #e4f3f2;
+      font-family: system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --canvas: #181b1d;
+        --host: #222629;
+        --box: #181b1d;
+        --outline: #54606a;
+        --ink: #f2f4f6;
+        --muted: #bdc3ca;
+        --accent: #78d6d1;
+        --highlight: #203436;
+      }
+    }
+    .canvas { fill: var(--canvas); }
+    .host { fill: var(--host); }
+    .node { fill: var(--box); }
+    .host, .node { stroke: var(--outline); }
+    .runtime { fill: var(--highlight); stroke: var(--accent); }
+    .arrow { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .arrowhead { fill: var(--accent); }
+    .label { fill: var(--ink); font-size: 23px; font-weight: 650; }
+    .detail { fill: var(--muted); font-size: 19px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="arrowhead" d="M0 0l10 5-10 5z"/>
+    </marker>
+  </defs>
+
+  <rect class="canvas" width="640" height="680" rx="12"/>
+  <rect class="host" x="16" y="106" width="608" height="462" rx="12"/>
+  <text class="detail" x="34" y="138">Glodrik host · rootless Podman</text>
+
+  <g class="arrow" marker-end="url(#arrow)">
+    <path d="M320 66v90"/>
+    <path d="M320 211v32"/>
+    <path d="M402 268h43" marker-start="url(#arrow)"/>
+    <path d="M238 268H195" marker-start="url(#arrow)"/>
+    <path d="M116 294v32h204v28" marker-start="url(#arrow)"/>
+    <path d="M320 409v35H175v40"/>
+    <path d="M320 444h148v40"/>
+    <path d="M322 511h11"/>
+    <path d="M468 538v70"/>
+  </g>
+
+  <g text-anchor="middle">
+    <rect class="node" x="190" y="13" width="260" height="54" rx="8"/>
+    <text class="label" x="320" y="48">Browser and CLI</text>
+    <text class="detail" x="376" y="92">HTTPS</text>
+
+    <rect class="node" x="157" y="157" width="326" height="54" rx="8"/>
+    <text class="label" x="320" y="192">Proxy and web frontend</text>
+    <rect class="node" x="238" y="243" width="164" height="52" rx="8"/>
+    <text class="label" x="320" y="276">API</text>
+    <rect class="node" x="37" y="243" width="158" height="52" rx="8"/>
+    <text class="label" x="116" y="276">Valkey</text>
+    <rect class="node" x="445" y="243" width="158" height="52" rx="8"/>
+    <text class="label" x="524" y="276">PostgreSQL</text>
+    <rect class="node" x="238" y="355" width="164" height="54" rx="8"/>
+    <text class="label" x="320" y="390">Worker</text>
+    <text class="detail" x="175" y="432">Starts for each job</text>
+    <rect class="node runtime" x="28" y="484" width="294" height="54" rx="8"/>
+    <text class="label" x="175" y="519">Execution environment</text>
+    <rect class="node runtime" x="333" y="484" width="270" height="54" rx="8"/>
+    <text class="label" x="468" y="519">Connection broker</text>
+
+    <text class="detail" x="345" y="596">Direct or via gateway</text>
+    <rect class="node" x="333" y="609" width="270" height="54" rx="8"/>
+    <text class="label" x="468" y="644">Inventory hosts</text>
+  </g>
+</svg>

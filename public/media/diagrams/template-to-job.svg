@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 458" width="640" height="458" role="img" aria-labelledby="title description">
+  <title id="title">How automation resources come together in a job</title>
+  <desc id="description">A template combines project playbooks, inventory hosts, an execution environment, and applicable credentials. When launched, it produces a job with recorded inputs, output, and results.</desc>
+  <style>
+    svg {
+      --canvas: #f7f9fa;
+      --box: #e9edf0;
+      --outline: #a7b3bd;
+      --ink: #20272e;
+      --muted: #485762;
+      --accent: #12666d;
+      --highlight: #e4f3f2;
+      font-family: system-ui, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --canvas: #181b1d;
+        --box: #222629;
+        --outline: #54606a;
+        --ink: #f2f4f6;
+        --muted: #bdc3ca;
+        --accent: #78d6d1;
+        --highlight: #203436;
+      }
+    }
+    .canvas { fill: var(--canvas); }
+    .node { fill: var(--box); stroke: var(--outline); }
+    .template { fill: var(--highlight); stroke: var(--accent); }
+    .arrow { fill: none; stroke: var(--accent); stroke-width: 2; }
+    .arrowhead { fill: var(--accent); }
+    .label { fill: var(--ink); font-size: 23px; font-weight: 650; }
+    .detail { fill: var(--muted); font-size: 19px; }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path class="arrowhead" d="M0 0l10 5-10 5z"/>
+    </marker>
+  </defs>
+
+  <rect class="canvas" width="640" height="458" rx="12"/>
+  <g class="arrow">
+    <path d="M24 48H12v151h237v43" marker-end="url(#arrow)"/>
+    <path d="M616 48h12v151H391v43" marker-end="url(#arrow)"/>
+    <path d="M164 175v24m312-24v24"/>
+    <path d="M320 319v48" marker-end="url(#arrow)"/>
+  </g>
+
+  <g text-anchor="middle">
+    <rect class="node" x="24" y="14" width="280" height="68" rx="8"/>
+    <text class="label" x="164" y="43">Project</text>
+    <text class="detail" x="164" y="68">Where playbooks come from</text>
+
+    <rect class="node" x="336" y="14" width="280" height="68" rx="8"/>
+    <text class="label" x="476" y="43">Inventory</text>
+    <text class="detail" x="476" y="68">Where playbooks run</text>
+
+    <rect class="node" x="24" y="107" width="280" height="68" rx="8"/>
+    <text class="label" x="164" y="136">Execution environment</text>
+    <text class="detail" x="164" y="161">Ansible and its dependencies</text>
+
+    <rect class="node" x="336" y="107" width="280" height="68" rx="8"/>
+    <text class="label" x="476" y="136">Credentials</text>
+    <text class="detail" x="476" y="161">Access and decryption</text>
+
+    <rect class="node template" x="140" y="243" width="360" height="76" rx="8"/>
+    <text class="label" x="320" y="274">Template</text>
+    <text class="detail" x="320" y="301">Saved settings and optional survey</text>
+
+    <text class="detail" x="369" y="350">Launch</text>
+    <rect class="node" x="140" y="368" width="360" height="76" rx="8"/>
+    <text class="label" x="320" y="399">Job</text>
+    <text class="detail" x="320" y="426">Recorded inputs, output, and results</text>
+  </g>
+</svg>

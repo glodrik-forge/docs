@@ -5,6 +5,10 @@ description: Ask for launch inputs and use earlier answers to show related quest
 
 Open a template's **Survey** tab. The map shows visibility conditions and the list gives you an ordered view of questions. Select **Edit survey** to change the survey. **Visual** and **YAML** edit the same draft. Use **Preview launch** to test branches without starting a job.
 
+In the **Demo Deployment** survey, choosing production reveals the **Production** section. Other environments go straight to **Rollout**. The rollout strategy also controls whether the survey asks how many servers to update per batch.
+
+[![Survey visibility map showing the Production section only for production and the Servers per batch question only for a rolling rollout.](/media/screenshots/survey.webp)](/media/screenshots/survey.webp)
+
 ## Write a conditional survey
 
 ```yaml
