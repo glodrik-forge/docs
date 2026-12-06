@@ -108,7 +108,7 @@ A **remote source** is a Galaxy server whose collections the Library copies: gal
 3. Optionally narrow it under **Filters**: a pattern the version must match, only the latest versions, only versions whose `requires_ansible` allows a given ansible-core version, pre-releases. **Download dependencies** (on by default) copies what the synced versions require; turn it off when the list already names every dependency.
 4. Save, then **Sync now**.
 
-A sync is a job: it downloads what's new, checks each file against the server's checksum and imports each version as an upload would be. Synced collections and roles go into the namespace of their name, which the sync creates with the source's owner. Syncs only add: versions that disappear upstream or drop out of the filters stay.
+A sync is a job: it downloads what's new, checks each file against the server's checksum and imports each version as an upload would be. Synced collections and roles go into the namespace of their name, which the sync creates with the source's owner. When the filters change, the next sync removes the versions this source brought that they no longer pick, such as those whose `requires_ansible` no longer fits the ansible-core version. It keeps versions the server no longer lists, uploads and versions from other sources, and collections or roles no longer named in "What to sync".
 
 A worker downloads and imports several versions at once and runs several Library jobs beside its other jobs, as many as its CPUs allow. A first sync of a large collection with all its versions still takes a while (all of `community.general`, over 300 versions, about ten minutes on 8 CPUs); the **Latest** filter keeps it short.
 
