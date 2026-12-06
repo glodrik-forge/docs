@@ -17,6 +17,8 @@ A collection's name starts with its namespace: `acme` in `acme.tools`. Open **Li
 
 Everyone in the organization sees and installs an organization's namespace. A team's namespace is visible to the team and to the teams it's shared with. A namespace is either published to or filled by remote sources, never both.
 
+A namespace's icon shows beside it and its collections and roles. Editors upload one with **⋮ → Upload icon**: a PNG, JPEG, GIF, WebP or SVG of at most 512 KB. Namespaces filled by remote sources get the icon of the server's namespace of the same name, such as galaxy.ansible.com's; an uploaded icon replaces it, and syncs keep it.
+
 ## Publish a collection
 
 Build the collection and publish it with a [personal API token](/api/authentication) of a namespace editor:
@@ -108,7 +110,7 @@ A **remote source** is a Galaxy server whose collections the Library copies: gal
 3. Optionally narrow it under **Filters**: a pattern the version must match, only the latest versions, only versions whose `requires_ansible` allows a given ansible-core version, pre-releases. **Download dependencies** (on by default) copies what the synced versions require; turn it off when the list already names every dependency.
 4. Save, then **Sync now**.
 
-A sync is a job: it downloads what's new, checks each file against the server's checksum and imports each version as an upload would be. Synced collections and roles go into the namespace of their name, which the sync creates with the source's owner. When the filters change, the next sync removes the versions this source brought that they no longer pick, such as those whose `requires_ansible` no longer fits the ansible-core version. It keeps versions the server no longer lists, uploads and versions from other sources, and collections or roles no longer named in "What to sync".
+A sync is a job: it downloads what's new, checks each file against the server's checksum and imports each version as an upload would be. Synced collections and roles go into the namespace of their name, which the sync creates with the source's owner. When the filters change, the next sync removes the versions this source brought that they no longer pick, such as those whose `requires_ansible` no longer fits the ansible-core version. It keeps versions the server no longer lists, uploads and versions from other sources, and collections or roles no longer named in "What to sync". A sync also copies the icons of the namespaces it fills when they changed on the server.
 
 A worker downloads and imports several versions at once and runs several Library jobs beside its other jobs, as many as its CPUs allow. A first sync of a large collection with all its versions still takes a while (all of `community.general`, over 300 versions, about ten minutes on 8 CPUs); the **Latest** filter keeps it short.
 
