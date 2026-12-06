@@ -83,4 +83,6 @@ A **remote source** is a Galaxy server whose collections the Library copies: gal
 
 A sync is a job: it downloads what's new, checks each file against the server's checksum and imports each version as an upload would be. Synced collections go into the namespace of their name, which the sync creates with the source's owner. Syncs only add: versions that disappear upstream or drop out of the filters stay.
 
+A worker downloads and imports several versions at once and runs several Library jobs beside its other jobs, as many as its CPUs allow. A first sync of a large collection with all its versions still takes a while (all of `community.general`, over 300 versions, about ten minutes on 8 CPUs); the **Latest** filter keeps it short.
+
 Editors of the source's owner create and change it; users who may use it sync it.
