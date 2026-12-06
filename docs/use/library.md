@@ -81,7 +81,7 @@ roles:
 
 `ansible-galaxy install -r requirements.yml` installs both; project syncs and CLI test runs install `roles/requirements.yml` from the Library the same way. `ansible-galaxy` asks only the first server of its list that serves roles, so with the Library first, every role comes from the Library: copy the ones you need from galaxy.ansible.com with a remote source.
 
-**Library → Roles** lists the roles; a role's page has the tabs of a collection's page. Its **Contents** is the role with its argument specs, its **Dependencies** the roles it needs.
+**Library → Roles** lists the standalone roles and the roles in the latest version of each collection, named as playbooks use them (`acme.linux.ssh`); the **Packaged** filter tells them apart. A standalone role's page has the tabs of a collection's page: its **Contents** is the role with its README and argument specs, its **Dependencies** the roles it needs. A role in a collection opens its collection's **Contents** with the role's documentation.
 
 ## A collection's page
 
