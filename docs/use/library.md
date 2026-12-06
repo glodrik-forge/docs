@@ -1,0 +1,86 @@
+---
+title: Library
+description: Publish collections, install them with ansible-galaxy, and copy content from other Galaxy servers.
+---
+
+The **Library** is each organization's own Galaxy server. `ansible-galaxy` publishes to it and installs from it, and Glodrik's project syncs and CLI test runs install from it without extra setup. It has collections; roles follow later.
+
+## Namespaces and who may do what
+
+A collection's name starts with its namespace: `acme` in `acme.tools`. Open **Library → Namespaces → New namespace**, choose a name (lowercase letters, digits and `_`), and an owner: a team or the whole organization. The name can't change later.
+
+| Role on the namespace | May |
+| --- | --- |
+| Viewer | See and install its collections. |
+| Editor | Publish and upload versions, deprecate collections, delete versions, edit the namespace. |
+| Admin | As editor, and grant access on the namespace's **Permissions** tab. |
+
+Everyone in the organization sees and installs an organization's namespace. A team's namespace is visible to the team and to the teams it's shared with. A namespace is either published to or filled by remote sources, never both.
+
+## Publish a collection
+
+Build the collection and publish it with a [personal API token](/api/authentication) of a namespace editor:
+
+```sh
+ansible-galaxy collection build --output-path dist
+ansible-galaxy collection publish dist/acme-tools-1.2.0.tar.gz \
+  --server https://glodrik.example.com/api/library/Acme/ --token "$GLODRIK_TOKEN"
+```
+
+Or open the namespace and choose **Upload**, then drop the tarball.
+
+Glodrik then imports the version as a job, without network, in its management execution environment. The import checks the manifest and each file's checksum and reads the README, `meta/runtime.yml` and the documentation of each module and plugin. The job's output is the version's **Import log**; a failed import shows up in **Jobs** with its reason, such as "Manifest doesn't match the files". The version can be installed once its import succeeded.
+
+A version can't change: the same version with other content is refused ("Version already exists"); the same file again changes nothing. The largest tarball is set on the **Settings** page (default 100 MB).
+
+## Install
+
+**Library → Install** shows the organization's URL and an `ansible.cfg` to copy:
+
+```ini
+[galaxy]
+server_list = glodrik
+
+[galaxy_server.glodrik]
+url = https://glodrik.example.com/api/library/Acme/
+```
+
+Give `ansible-galaxy` your token in the environment, then install as from any Galaxy server:
+
+```sh
+export ANSIBLE_GALAXY_SERVER_GLODRIK_TOKEN=<your token>
+ansible-galaxy collection install acme.tools:1.2.0
+```
+
+A token installs what its user may see.
+
+**Project syncs and CLI test runs** install their requirements files from the organization's **Galaxy servers** (**Organization → Galaxy servers**). The Library is the first entry of a new organization; each job gets a token of its own that sees what the project's owner may use. Organization admins can move or remove the entry. Collections the Library doesn't have come only from servers listed after it; add a remote source to copy them into the Library instead.
+
+## A collection's page
+
+**Library → Collections** lists every collection you may see; the search also finds module and plugin names. A collection's page has a version picker and these tabs:
+
+| Tab | Shows |
+| --- | --- |
+| Details | The version, `requires_ansible`, license, the install command, links, tags and the README. |
+| Contents | Modules, plugins and roles; each opens its documentation beside the list. |
+| Dependencies | What the version requires, whether the Library has a fitting version, and which collections depend on it. |
+| Versions | Every version with its source and state. Editors can delete versions. |
+| Import log | The selected version's import job. |
+| Used by | Projects whose last sync installed the collection, with the version. |
+| Permissions | The namespace's. |
+
+Deleting a version names the projects whose last sync installed it. Their next sync needs another version.
+
+## Copy collections from other servers
+
+A **remote source** is a Galaxy server whose collections the Library copies: galaxy.ansible.com, an Automation Hub, or another Glodrik's Library.
+
+1. Open **Library → Remote sources → New remote source**. Enter the server's URL and, if it needs one, a credential of the type **Galaxy** (for Automation Hub with its SSO URL). Proxy and certificate authorities are set as for projects.
+2. Under **Collections**, list what to copy, one per line as in a requirements file: `community.general >=8.0,<10`, or a namespace alone, such as `ansible`, for all its collections.
+3. Optionally narrow it under **Filters**: a pattern the version must match, only the latest versions, only versions whose `requires_ansible` allows a given ansible-core version, pre-releases. **Download dependencies** (on by default) copies what the synced versions require; turn it off when the list already names every dependency.
+4. Save, then **Sync now**.
+
+A sync is a job: it downloads what's new, checks each file against the server's checksum and imports each version as an upload would be. Synced collections go into the namespace of their name, which the sync creates with the source's owner. Syncs only add: versions that disappear upstream or drop out of the filters stay.
+
+Editors of the source's owner create and change it; users who may use it sync it.
