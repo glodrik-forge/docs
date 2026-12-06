@@ -1,9 +1,9 @@
 ---
 title: Library
-description: Publish collections, install them with ansible-galaxy, and copy content from other Galaxy servers.
+description: Publish collections and roles, install them with ansible-galaxy, and copy content from other Galaxy servers.
 ---
 
-The **Library** is each organization's own Galaxy server. `ansible-galaxy` publishes to it and installs from it, and Glodrik's project syncs and CLI test runs install from it without extra setup. It has collections; roles follow later.
+The **Library** is each organization's own Galaxy server. `ansible-galaxy` publishes to it and installs from it, and Glodrik's project syncs and CLI test runs install from it without extra setup. It has collections and standalone roles.
 
 ## Namespaces and who may do what
 
@@ -11,8 +11,8 @@ A collection's name starts with its namespace: `acme` in `acme.tools`. Open **Li
 
 | Role on the namespace | May |
 | --- | --- |
-| Viewer | See and install its collections. |
-| Editor | Publish and upload versions, deprecate collections, delete versions, edit the namespace. |
+| Viewer | See and install its collections and roles. |
+| Editor | Publish and upload versions, deprecate collections and roles, delete versions, edit the namespace. |
 | Admin | As editor, and grant access on the namespace's **Permissions** tab. |
 
 Everyone in the organization sees and installs an organization's namespace. A team's namespace is visible to the team and to the teams it's shared with. A namespace is either published to or filled by remote sources, never both.
@@ -56,6 +56,33 @@ A token installs what its user may see.
 
 **Project syncs and CLI test runs** install their requirements files from the organization's **Galaxy servers** (**Organization → Galaxy servers**). The Library is the first entry of a new organization; each job gets a token of its own that sees what the project's owner may use. Organization admins can move or remove the entry. Collections the Library doesn't have come only from servers listed after it; add a remote source to copy them into the Library instead.
 
+## Roles
+
+A role that isn't part of a collection installs as a role: `ansible-galaxy role install acme.nginx`. Open the namespace, choose **Upload → A role**, enter the role's name and version (a tag such as `1.4.0` or `v1.4`) and drop its tarball: the role's directory packed, or a release archive from GitHub or GitLab with one directory at the top. The import reads `meta/main.yml`, the README and `meta/argument_specs.yml`, without running anything of the role.
+
+Install with the same `ansible.cfg` and token as collections:
+
+```sh
+ansible-galaxy role install acme.nginx            # the latest version
+ansible-galaxy role install acme.nginx,v1.4
+```
+
+The roles a role's `meta/main.yml` depends on install with it. A `requirements.yml` can name both:
+
+```yaml
+---
+collections:
+  - name: acme.tools
+    version: "1.2.0"
+roles:
+  - name: acme.nginx
+    version: "v1.4"
+```
+
+`ansible-galaxy install -r requirements.yml` installs both; project syncs and CLI test runs install `roles/requirements.yml` from the Library the same way. `ansible-galaxy` asks only the first server of its list that serves roles, so with the Library first, every role comes from the Library: copy the ones you need from galaxy.ansible.com with a remote source.
+
+**Library → Roles** lists the roles; a role's page has the tabs of a collection's page. Its **Contents** is the role with its argument specs, its **Dependencies** the roles it needs.
+
 ## A collection's page
 
 **Library → Collections** lists every collection you may see; the search also finds module and plugin names. A collection's page has a version picker and these tabs:
@@ -77,11 +104,11 @@ Deleting a version names the projects whose last sync installed it. Their next s
 A **remote source** is a Galaxy server whose collections the Library copies: galaxy.ansible.com, an Automation Hub, or another Glodrik's Library.
 
 1. Open **Library → Remote sources → New remote source**. Enter the server's URL and, if it needs one, a credential of the type **Galaxy** (for Automation Hub with its SSO URL). Proxy and certificate authorities are set as for projects.
-2. Under **Collections**, list what to copy, one per line as in a requirements file: `community.general >=8.0,<10`, or a namespace alone, such as `ansible`, for all its collections.
+2. Under **Collections**, list what to copy, one per line as in a requirements file: `community.general >=8.0,<10`, or a namespace alone, such as `ansible`, for all its collections. Under **Roles**, list standalone roles, such as `geerlingguy.docker`, with an exact version if you want only that one (`geerlingguy.docker 7.4.1`).
 3. Optionally narrow it under **Filters**: a pattern the version must match, only the latest versions, only versions whose `requires_ansible` allows a given ansible-core version, pre-releases. **Download dependencies** (on by default) copies what the synced versions require; turn it off when the list already names every dependency.
 4. Save, then **Sync now**.
 
-A sync is a job: it downloads what's new, checks each file against the server's checksum and imports each version as an upload would be. Synced collections go into the namespace of their name, which the sync creates with the source's owner. Syncs only add: versions that disappear upstream or drop out of the filters stay.
+A sync is a job: it downloads what's new, checks each file against the server's checksum and imports each version as an upload would be. Synced collections and roles go into the namespace of their name, which the sync creates with the source's owner. Syncs only add: versions that disappear upstream or drop out of the filters stay.
 
 A worker downloads and imports several versions at once and runs several Library jobs beside its other jobs, as many as its CPUs allow. A first sync of a large collection with all its versions still takes a while (all of `community.general`, over 300 versions, about ten minutes on 8 CPUs); the **Latest** filter keeps it short.
 
