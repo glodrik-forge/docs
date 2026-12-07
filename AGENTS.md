@@ -13,6 +13,11 @@ Rules for anyone, human or agent, changing docs.glodrik.com. Where things are is
   (`REUSE.toml`). New files get their license there or in their own lines; `reuse lint` checks it.
 - Release notes come from the GitHub releases of Glodrik and the collection (`blume.config.ts`), pre-releases
   left out; the workflow rebuilds the site daily to pick up new ones. Don't write them by hand.
+- `main` is the site and describes the latest release. Docs for what's in Glodrik's or the collection's `main` but
+  not released yet go to `next` (pull requests against `next`); maintainers merge `next` into `main` after the
+  release, and `main` into `next` now and then. A page for a new feature says from which version it's there.
+- Release notes come from the GitHub releases of Glodrik and the collection (`blume.config.ts`); the workflow
+  rebuilds the site daily to pick up new ones. Don't write them by hand.
 - Developer docs stay in the [Glodrik repository](https://github.com/glodrik-forge/glodrik) (its `AGENTS.md` and
   component READMEs). This repository is for users and administrators.
 - Dependencies are pinned in `package.json` and `package-lock.json`; Renovate updates them and the GitHub Actions
