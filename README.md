@@ -29,7 +29,8 @@ Open the address it prints. Pages reload when you save. `npm run build` creates 
 
 A page is a Markdown file with a `title` and a `description` in its front matter. Every page has an
 "Edit on GitHub" link. Submit changes as pull requests: the [Docs workflow](.github/workflows/pages.yml) builds
-them and checks links. Report wrong, missing or unclear docs through the
+them and checks links. Changes for what's released go to `main`, which is the site. Docs for features that aren't
+released yet go to `next`, which becomes `main` after the release. Report wrong, missing or unclear docs through the
 [issue chooser](https://github.com/glodrik-forge/docs/issues/new/choose).
 
 ## :robot: AI attribution
