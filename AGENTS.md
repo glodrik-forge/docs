@@ -11,6 +11,8 @@ Rules for anyone, human or agent, changing docs.glodrik.com. Where things are is
   No purple, violet or lilac.
 - Text and images are CC BY 4.0, code and configuration MIT, the logo and favicon all rights reserved
   (`REUSE.toml`). New files get their license there or in their own lines; `reuse lint` checks it.
+- Release notes come from the GitHub releases of Glodrik and the collection (`blume.config.ts`), pre-releases
+  left out; the workflow rebuilds the site daily to pick up new ones. Don't write them by hand.
 - `main` is the site and describes the latest release. Docs for what's in Glodrik's or the collection's `main` but
   not released yet go to `next` (pull requests against `next`); maintainers merge `next` into `main` after the
   release, and `main` into `next` now and then. A page for a new feature says from which version it's there.

@@ -10,7 +10,7 @@ export default defineConfig({
   content: {
     sources: [
       filesystem({ root: "docs" }),
-      githubReleases({ prefix: "release-notes/glodrik", owner: "glodrik-forge", repo: "glodrik", prereleases: true }),
+      githubReleases({ prefix: "release-notes/glodrik", owner: "glodrik-forge", repo: "glodrik" }),
       githubReleases({
         prefix: "release-notes/collection",
         owner: "glodrik-forge",
