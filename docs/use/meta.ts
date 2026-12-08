@@ -10,6 +10,7 @@ export default defineMeta({
     "inventories",
     "credentials",
     "environments",
+    "library",
     "templates",
     "surveys",
     "jobs",

@@ -26,6 +26,7 @@ The Podman installer writes the API's environment to `~/.config/glodrik/api.env`
 | `GLODRIK_WORKER_OFFLINE_SECONDS` | A worker without a heartbeat for this long is offline and gets no new jobs, default 60. |
 | `GLODRIK_NO_WORKER_TIMEOUT_SECONDS` | A job that no worker could take for this long ends with an error, default 3600. 0 waits forever. |
 | `GLODRIK_TEST_RUN_MAX_MB` | The largest compressed upload of a CLI test run, default 50. |
+| `GLODRIK_LIBRARY_MAX_MB` | The largest collection tarball published or uploaded to the [Library](/use/library), default 100. |
 | `GLODRIK_MASK_PATTERNS` | Python regular expressions, one per line, that workers mask in job output in addition to the built-in detectors. With a group, only the group's text is masked. At most 50. |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`, `OTEL_EXPORTER_OTLP_HEADERS` | An OpenTelemetry collector (OTLP over HTTP) for traces, metrics and logs. Nothing is sent without an endpoint. The other standard `OTEL_*` variables apply as well. |
 | `GLODRIK_EVENT_RETENTION_DAYS` | Days after a job finished until its output is deleted, default 90. Summaries stay. 0 keeps everything. |
@@ -44,3 +45,4 @@ The Podman installer writes the API's environment to `~/.config/glodrik/api.env`
 | `GLODRIK_MANAGEMENT_EE` | The image of Glodrik's management execution environment. Every organization gets it as a built-in execution environment. |
 | `GLODRIK_API_NAME` | The API's name in **Topology**, default the host name. |
 | `GLODRIK_METRICS_DATABASE_URL` | A separate database for the performance figures. Default: the `metrics` schema in Glodrik's database. |
+| `GLODRIK_LIBRARY_DIR` | The directory for the [Library's](/use/library) collection tarballs. Several API instances need the same shared directory. Without it, the Library can't take uploads. The Podman installer uses the volume `glodrik-library`. |

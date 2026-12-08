@@ -9,7 +9,7 @@ See [Architecture](/concepts/architecture) for a diagram of what the installer r
 
 ## Prepare the host
 
-- Use an x86_64 Linux machine with systemd, Podman 5.6 or newer, and at least 3 GB of RAM and 20 GB of free disk space.
+- Use an x86_64 Linux machine with systemd, Podman 5.6 or newer, and at least 3 GB of RAM and 20 GB of free disk space, plus room for the collections in the [Library](/use/library).
 - Install Git, OpenSSL, curl, and `ssh-keygen`.
 - Choose the DNS name or IPv4 address that users will open. Allow inbound TCP 8443 from those users.
 - Dedicate the `glodrik` OS account to Glodrik. Its Podman socket starts job containers and has the privileges of that account.

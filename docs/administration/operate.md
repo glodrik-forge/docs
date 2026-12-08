@@ -22,7 +22,7 @@ podman logs --tail 100 glodrik-api
 podman logs --tail 100 glodrik-worker
 ```
 
-Open **Topology** to inspect services, workers, brokers, and gateways. If jobs wait for capacity, check that a worker is online and review its running jobs. If environment startup fails, check whether Podman can pull the image and whether it has space to run it.
+Open **Topology** to inspect services, workers, brokers, and gateways. If jobs wait for capacity, check that a worker is online and review its running jobs. Edit a worker for its settings: self-healing for a worker that copies projects, and for a worker that takes syncs how many [Library](/use/library) jobs it runs at a time and how many versions each imports at once. Without a choice, the worker works them out from its CPUs; `GLODRIK_WORKER_LIBRARY_JOBS` and `GLODRIK_WORKER_LIBRARY_THREADS` in the worker's environment win and lock the fields. If environment startup fails, check whether Podman can pull the image and whether it has space to run it.
 
 ## Start and stop the services
 
