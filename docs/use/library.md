@@ -15,7 +15,7 @@ A collection's name starts with its namespace: `acme` in `acme.tools`. Open **Li
 | Editor | Publish and upload versions, deprecate and delete collections, roles and versions, edit the namespace and its notifications. |
 | Admin | As editor, and grant access on the namespace's **Permissions** tab. |
 
-Everyone in the organization sees and installs an organization's namespace. A team's namespace is visible to the team and to the teams it's shared with. A namespace is either published to or filled by syncs from Galaxy servers, never both; roles from git tags count as published.
+Everyone in the organization sees and installs an organization's namespace. A team's namespace is visible to the team and to the teams it's shared with. A namespace is either published to or filled by syncs from Galaxy servers, never both; roles imported from git count as published, so they can't go in a namespace filled from a Galaxy server.
 
 A namespace's **Notifications** tab sends its imports' events (uploads and publishing) to notifiers, as a project's tab does for its syncs.
 
@@ -31,7 +31,7 @@ ansible-galaxy collection publish dist/acme-tools-1.2.0.tar.gz \
   --server https://glodrik.example.com/api/library/Acme/ --token "$GLODRIK_TOKEN"
 ```
 
-Or open the namespace and choose **Upload**, then drop the tarball. `ansible-galaxy` publishes roles only to galaxy.ansible.com; to publish roles from CI, tag them in git and let a [remote source](#import-roles-from-git-tags) import the tags.
+Or open the namespace and choose **Upload**, then drop the tarball. `ansible-galaxy` publishes roles only to galaxy.ansible.com; to publish roles from CI, tag them in git and let a [remote source](#import-roles-from-git) import the tags.
 
 Glodrik then imports the version as a job, without network, in its management execution environment. The import checks the manifest and each file's checksum and reads the README, `meta/runtime.yml` and the documentation of each module and plugin. The job's output is the version's **Import log**; a failed import shows up in **Jobs** with its reason, such as "Manifest doesn't match the files". The version can be installed once its import succeeded.
 
@@ -105,7 +105,7 @@ Editors deprecate a collection or role and delete it with **⋮** on its page or
 
 ## Copy collections from other servers
 
-A **remote source** is a Galaxy server whose collections and roles the Library copies (galaxy.ansible.com, an Automation Hub, or another Glodrik's Library), or a git repository whose tags it imports as a role's versions ([below](#import-roles-from-git-tags)).
+A **remote source** is a Galaxy server whose collections and roles the Library copies (galaxy.ansible.com, an Automation Hub, or another Glodrik's Library), or a git repository whose roles it imports, with its tags or a branch's commits as their versions ([below](#import-roles-from-git)).
 
 1. Open **Library → Remote sources → New remote source**. Enter the server's URL and, if it needs one, a credential of the type **Galaxy** (for Automation Hub with its SSO URL). Proxy and certificate authorities are set as for projects.
 2. Under **Collections**, list what to copy, one per line as in a requirements file: `community.general >=8.0,<10`, or a namespace alone, such as `ansible`, for all its collections. Under **Roles**, list standalone roles, such as `geerlingguy.docker`, with an exact version if you want only that one (`geerlingguy.docker 7.4.1`).
@@ -120,13 +120,25 @@ Editors of the source's owner create and change it; users who may use it sync it
 
 A source's **Schedules** tab syncs it by a schedule, as for projects; a run is skipped while a sync of the source runs. Its **Notifications** tab sends its syncs' events to notifiers.
 
-## Import roles from git tags
+## Import roles from git
 
-A role developed in its own git repository comes into the Library from its tags: each tag is a version.
+Roles developed in git come into the Library from their repository: one role at its top, or many in `roles/`. Standalone roles have no version of their own, so a tag, or a commit, is one.
 
 1. Open **Library → Remote sources → New remote source** and choose the type **Git repository**.
 2. Choose a **Project** whose repository it is: the sync uses the project's URL, credential, proxy and certificate settings. Or choose none and enter the repository's URL (`https://`, `ssh://` or `git@host:path`), a **Source control** credential if it isn't public, and the connection settings.
-3. Under **Role**, enter the name it gets in the Library, such as `acme.firewall`. It goes in that namespace like an upload: you, and whoever syncs the source (a schedule's owner), must be its editors. A namespace that doesn't exist yet is created for the source's owner. Leave **Tag** empty for every tag the **Filters** let through (a pattern the tag must match, only the latest tags, pre-releases such as `v2.0.0-rc.1`), or enter one tag.
-4. Save, then **Sync now**, or add a schedule on the **Schedules** tab, so new tags arrive by themselves.
+3. Under **Roles**, list the roles as the Library names them, one per line:
 
-A sync lists the repository's tags, fetches only the new ones that the filters pick, and imports each as an uploaded role would be. A tag that moved later keeps the version it was imported with. When the filters change, the next sync removes the versions this source brought that they no longer pick.
+    | Line | Imports |
+    | --- | --- |
+    | `acme.firewall` | The role in `roles/firewall`, or at the repository's top. |
+    | `acme.firewall extra/fw` | The role in `extra/fw`. |
+    | `acme` | Each role in `roles/`, named after its directory: `acme.nginx`, `acme.ssh`. Roles added later come with the next sync. |
+    | `acme ansible/roles` | Each role in `ansible/roles/`. |
+
+    A directory is a role when it has `meta/main.yml`, which `ansible-galaxy` needs to install it; a role no fetched version has is a warning on the sync. The roles go in their namespaces like uploads: you, and whoever syncs the source (a schedule's owner), must be their editors. A namespace that doesn't exist yet is created for the source's owner.
+4. Under **Versions**, choose where they come from:
+    - **Tags**: each tag is a version of every role the tag has; a repository tagged `1.2.0` gives `acme.nginx` and `acme.ssh` version `1.2.0`. Leave **Tag** empty for every tag the **Filters** let through (a pattern the tag must match, only the latest tags, pre-releases such as `v2.0.0-rc.1`), or enter one tag.
+    - **A branch's commits**, for repositories without tags: each new commit on the **Branch** (empty: the project's branch, else the repository's default branch) is a version such as `0.0.0+20261208.143012.a1b2c3d`, its date and time (UTC) and the commit. `ansible-galaxy role install acme.nginx` installs the newest; a requirements file can pin one. **Latest versions** keeps only the newest.
+5. Save, then **Sync now**, or add a schedule on the **Schedules** tab, so new tags and commits arrive by themselves.
+
+A sync fetches only the tags, or the branch's head, it hasn't looked at yet, and imports each role there as an uploaded role would be. A tag that moved later keeps the versions it was imported with; a role a tag doesn't have gets no version from it. When the filters change, the next sync removes the versions this source brought that they no longer pick; a branch's versions don't remove those its tags brought before.
