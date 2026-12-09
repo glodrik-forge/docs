@@ -20,4 +20,6 @@ Glodrik also has built-in sources for NetBox, Foreman or Red Hat Satellite, Amaz
 
 Run the source's sync, open its job for output, and check the imported hosts and groups. You can combine manually managed entries with multiple sources. Source order affects how overlapping variables are resolved. Edit data managed by a source at its origin, or review the variable layers when you need an inventory override.
 
+A source's `ansible_host` and `ansible_port` become the host's address and port, also when they're templates of the host's own variables, such as `ansible_host: "{{ qemu_vm_ip }}"` with `qemu_vm_ip` in `host_vars`. An address that can't be worked out during the sync, because it needs facts or an undefined variable, is left out with a warning, and the host's name is its address. Other connection variables, such as `ansible_user`, are left out with a warning too: Glodrik connects through credentials and gateways. The exception is `ansible_connection: local`, from a source or set on a host or group by hand: such a host runs in the execution environment.
+
 Use **Sync after the project** on a project-backed source to pick up project changes automatically or **Update on launch** to refresh before a job, subject to the source's cache setting. An inventory can also [schedule source syncs](/use/schedules).

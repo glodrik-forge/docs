@@ -7,12 +7,13 @@ Run these commands as the `glodrik` OS user on a Podman installation. Set `XDG_R
 
 ## Back up
 
-Back up PostgreSQL and the Glodrik configuration directory together. `secrets.env` contains the key needed to decrypt stored credentials. Store the files somewhere protected and keep the restore procedure with them.
+Back up PostgreSQL, the Library's volume and the Glodrik configuration directory together. `secrets.env` contains the key needed to decrypt stored credentials; the volume `glodrik-library` holds the Library's collection tarballs, which the database refers to. Store the files somewhere protected and keep the restore procedure with them.
 
 ```sh
 umask 077
 podman exec glodrik-postgres pg_dump -U glodrik -Fc glodrik > glodrik.dump
 tar -C ~/.config -czf glodrik-config.tar.gz glodrik
+podman volume export glodrik-library > glodrik-library.tar
 ```
 
 ## Restore
@@ -29,6 +30,7 @@ systemctl --user stop glodrik-worker glodrik-proxy.socket glodrik-proxy glodrik-
 podman exec glodrik-postgres dropdb -U glodrik glodrik
 podman exec glodrik-postgres createdb -U glodrik glodrik
 podman exec -i glodrik-postgres pg_restore -U glodrik -d glodrik < glodrik.dump
+podman volume import glodrik-library glodrik-library.tar
 ~/glodrik/install/podman/setup.sh
 ```
 
