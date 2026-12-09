@@ -11,7 +11,7 @@ The **Output** tab lets you filter by host or task result. The **Hosts** and **T
 
 ## Find the failure
 
-1. Open the job's output and look for the first failed or unreachable result.
+1. Open the job's output and look for the first failed or unreachable result. If its message shows `\n`, click the line to see the message with its line breaks; click again to show it as one line.
 2. Check host and task results to see which targets were affected and which tasks already changed state.
 3. Verify the launch inputs and revision. For connection failures, check host addresses, credentials, and gateway reachability.
 4. If the job is a Git or inventory sync, inspect the sync job's own output before retrying the playbook.
