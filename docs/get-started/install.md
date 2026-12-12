@@ -11,19 +11,22 @@ See [Architecture](/concepts/architecture) for a diagram of what the installer r
 
 - Use an x86_64 Linux machine with systemd and at least 3 GB of RAM and 20 GB of free disk space, plus room for the collections in the [Library](/use/library). It's tested on AlmaLinux 10 and Red Hat Enterprise Linux 10.
 - Choose the DNS name or IPv4 address that users will open. Users need to reach TCP 8443 on it.
-- Run the installer from any machine with Git and `ansible-core` 2.17 or newer, or on the host itself. It signs in over SSH as a user who can use sudo, or as root.
+- Run the installer from any machine with `ansible-core` 2.17 or newer, or on the host itself. It signs in over SSH as a user who can use sudo, or as root.
 
 The installer is an Ansible playbook. It installs Podman, creates the `glodrik` OS account with services that start at boot, opens port 8443 if firewalld runs, and starts Glodrik as that account. Dedicate the account to Glodrik.
 
 ## Install and sign in
 
+Download the installer of the release you want from [the releases](https://github.com/glodrik-forge/glodrik/releases): `glodrik-installer-<version>.tar.gz` and its `.sha256` file. It has the playbook, the Ansible collections it uses, and `images.txt`, the release's images.
+
 ```sh
-git clone https://github.com/glodrik-forge/glodrik.git
-cd glodrik/install/podman
+sha256sum -c glodrik-installer-0.1.0.tar.gz.sha256
+tar -xzf glodrik-installer-0.1.0.tar.gz
+cd glodrik-installer-0.1.0
 cp inventory.yml.example inventory.yml
 ```
 
-`git pull` leaves your `inventory.yml` untouched. It installs Glodrik on the machine you run the playbook on, under its full hostname. For another host, replace `localhost` with the address users will open and remove the two lines below it. The file also has the OS account, the port, the image registries (such as a local Harbor or Quay) and a gateway to uncomment. Then set a password of at least 12 characters for the initial `admin` account and run the playbook:
+`inventory.yml` installs Glodrik on the machine you run the playbook on, under its full hostname. For another host, replace `localhost` with the address users will open and remove the two lines below it. The file also has the OS account, the port, the image registries (such as a local Harbor or Quay) and a gateway to uncomment. Then set a password of at least 12 characters for the initial `admin` account and run the playbook:
 
 ```sh
 read -rsp "Password for admin: " GLODRIK_ADMIN_PASSWORD && export GLODRIK_ADMIN_PASSWORD
@@ -40,6 +43,18 @@ Open the address on port 8443, such as `https://glodrik.example.com:8443`, and s
 | `glodrik_pull` | `true` | Set `false` to use the images already on the host |
 
 If GHCR requires authentication, run `podman login ghcr.io --authfile ~/.config/containers/auth.json` as `glodrik` on the host before the playbook. Use a token with package read permission. The worker gets this login too.
+
+## Install without internet access
+
+The hosts download the images in `images.txt`. Copy them into your own registry, keeping their paths, for example with `skopeo`:
+
+```sh
+while read -r image; do
+  skopeo copy --all "docker://$image" "docker://registry.example.com/${image#*/}"
+done < images.txt
+```
+
+Then set `glodrik_image_ghcr_registry: registry.example.com/glodrik-forge` and `glodrik_image_hummingbird_registry: registry.example.com/hummingbird` in `inventory.yml`, and `glodrik_gateway_image_ghcr_registry` for gateways. The machine that runs the installer needs nothing else from the internet: the collections are in the installer.
 
 ## Configure HTTPS trust
 
