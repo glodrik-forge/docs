@@ -3,13 +3,13 @@ title: Set up an SSH gateway
 description: Reach inventory hosts that workers cannot access directly.
 ---
 
-Put the gateway on a Linux host that can reach the target SSH hosts. The installer sets it up: in the inventory you installed Glodrik with, uncomment the group `glodrik_gateways`, replace `gateway.example.com` with the host's address, and run the playbook again.
+Put the gateway on a Linux host that can reach the target SSH hosts, not on the Glodrik host: Glodrik's containers can't reach their own host's address. The installer sets it up: in the inventory you installed Glodrik with, uncomment the group `glodrik_gateways`, replace `gateway.example.com` with the host's address, and run the playbook again.
 
 ```sh
 ansible-playbook -i inventory.yml playbook.yml
 ```
 
-The playbook installs Podman there, creates the `glodrik` account, copies the public key of Glodrik's user CA (never the private key), and starts the gateway on TCP 2222. If firewalld runs, only the Glodrik host may reach that port.
+The playbook installs Podman there, creates the `glodrik` account, copies the public key of Glodrik's user CA (never the private key), and starts the gateway on TCP 2222. If firewalld runs, only the Glodrik host may reach that port. Then it registers the gateway in Glodrik under **Topology → Gateways**, owned by the organization `Default`, so inventories can use it right away.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -17,12 +17,17 @@ The playbook installs Podman there, creates the `glodrik` account, copies the pu
 | `glodrik_gateway_glodrik_host` | the first host in `glodrik` | The Glodrik host whose user CA the gateway trusts |
 | `glodrik_gateway_user` | `glodrik` | The OS account that runs the gateway |
 | `glodrik_gateway_pull` | `true` | Set `false` to use the image already on the host |
+| `glodrik_gateway_register` | `true` | Set `false` to register the gateway yourself |
+| `glodrik_gateway_name` | the inventory name | The gateway's name in Glodrik |
+| `glodrik_gateway_address` | the host's default IPv4 address | The address the workers reach the gateway at |
+| `glodrik_gateway_organization` | `Default` | The organization that owns the gateway |
+| `glodrik_gateway_team` | empty: the whole organization | The team that owns the gateway |
 
 Without firewalld, allow inbound TCP 2222 from the Glodrik host only in your own firewall.
 
 ## Register and test it
 
-1. In **Topology → Gateways**, choose **New gateway**. Enter a name, the owner, the gateway's address as the workers reach it, and port `2222`. If the workers reach this gateway only through another one, choose that one under **Reached through**.
+1. Without the installer's registration, in **Topology → Gateways**, choose **New gateway**. Enter a name, the owner, the gateway's address as the workers reach it, and port `2222`. If the workers reach this gateway only through another one, choose that one under **Reached through**.
 2. Assign it in the inventory where the target host's connection is configured.
 3. Launch a test limited to one host and inspect its output.
 

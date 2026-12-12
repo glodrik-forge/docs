@@ -20,9 +20,10 @@ The installer is an Ansible playbook. It installs Podman, creates the `glodrik` 
 ```sh
 git clone https://github.com/glodrik-forge/glodrik.git
 cd glodrik/install/podman
+cp inventory.yml.example inventory.yml
 ```
 
-`inventory.yml` installs Glodrik on the machine you run the playbook on, under its full hostname. For another host, replace `localhost` with the address users will open and remove the two lines below it. The file also has the OS account, the port, the image registries (such as a local Harbor or Quay) and a gateway to uncomment. Then set a password of at least 12 characters for the initial `admin` account and run the playbook:
+`git pull` leaves your `inventory.yml` untouched. It installs Glodrik on the machine you run the playbook on, under its full hostname. For another host, replace `localhost` with the address users will open and remove the two lines below it. The file also has the OS account, the port, the image registries (such as a local Harbor or Quay) and a gateway to uncomment. Then set a password of at least 12 characters for the initial `admin` account and run the playbook:
 
 ```sh
 read -rsp "Password for admin: " GLODRIK_ADMIN_PASSWORD && export GLODRIK_ADMIN_PASSWORD
