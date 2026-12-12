@@ -48,11 +48,12 @@ Restore on a new host or during a maintenance window. Replacing the destination 
 
 ## Update
 
-Back up before pulling new images or migrating the database.
+Back up before pulling new images or migrating the database. Then download and unpack the new release's installer as in [Install with Podman](/get-started/install), take your inventory along, and run the playbook:
 
 ```sh
-git -C glodrik pull --ff-only
-ansible-playbook -i inventory.yml playbook.yml
+cd glodrik-installer-0.2.0
+cp ../glodrik-installer-0.1.0/inventory.yml .
+ansible-playbook playbook.yml
 ```
 
-The playbook pulls the images and regenerates the deployment configuration, preserving `ca` and `tls`. It restarts Glodrik only if an image, a setting, or the database version changed; a running job finishes first. Gateways in the inventory are updated too. Record any local service-file customizations before updating. Check the [release notes](/release-notes), then verify the instance with [service status and logs](/administration/operate).
+The playbook pulls the release's images (mirror them first without internet access) and regenerates the deployment configuration, preserving `ca` and `tls`. It restarts Glodrik only if an image, a setting, or the database version changed; a running job finishes first. Gateways in the inventory are updated too. An installer older than the installed Glodrik stops before it changes anything, as the database can't go back. Record any local service-file customizations before updating. Check the [release notes](/release-notes), then verify the instance with [service status and logs](/administration/operate).
