@@ -9,36 +9,36 @@ See [Architecture](/concepts/architecture) for a diagram of what the installer r
 
 ## Prepare the host
 
-- Use an x86_64 Linux machine with systemd, Podman 5.6 or newer, and at least 3 GB of RAM and 20 GB of free disk space, plus room for the collections in the [Library](/use/library).
-- Install Git, OpenSSL, curl, and `ssh-keygen`.
-- Choose the DNS name or IPv4 address that users will open. Allow inbound TCP 8443 from those users.
-- Dedicate the `glodrik` OS account to Glodrik. Its Podman socket starts job containers and has the privileges of that account.
+- Use an x86_64 Linux machine with systemd and at least 3 GB of RAM and 20 GB of free disk space, plus room for the collections in the [Library](/use/library). It's tested on AlmaLinux 10 and Red Hat Enterprise Linux 10.
+- Choose the DNS name or IPv4 address that users will open. Users need to reach TCP 8443 on it.
+- Run the installer from any machine with Git and `ansible-core` 2.17 or newer, or on the host itself. It signs in over SSH as a user who can use sudo, or as root.
 
-Run as root, or with sudo:
-
-```sh
-useradd -m glodrik
-loginctl enable-linger glodrik
-```
-
-If you use firewalld, allow the HTTPS port:
-
-```sh
-firewall-cmd --permanent --add-port=8443/tcp
-firewall-cmd --reload
-```
+The installer is an Ansible playbook. It installs Podman, creates the `glodrik` OS account with services that start at boot, opens port 8443 if firewalld runs, and starts Glodrik as that account. Dedicate the account to Glodrik.
 
 ## Install and sign in
 
 ```sh
-sudo -iu glodrik
 git clone https://github.com/glodrik-forge/glodrik.git
-glodrik/install/podman/setup.sh glodrik.example.com
+cd glodrik/install/podman
 ```
 
-Replace `glodrik.example.com` with your instance's address. When prompted, set a password of at least 12 characters for the initial `admin` account. Open `https://glodrik.example.com:8443` and sign in.
+`inventory.yml` installs Glodrik on the machine you run the playbook on, under its full hostname. For another host, replace `localhost` with the address users will open and remove the two lines below it. The file also has the OS account, the port, the image registries (such as a local Harbor or Quay) and a gateway to uncomment. Then set a password of at least 12 characters for the initial `admin` account and run the playbook:
 
-If GHCR requires authentication, run `podman login ghcr.io --authfile ~/.config/containers/auth.json` as `glodrik` before the installer. Use a token with package read permission.
+```sh
+read -rsp "Password for admin: " GLODRIK_ADMIN_PASSWORD && export GLODRIK_ADMIN_PASSWORD
+ansible-playbook -i inventory.yml playbook.yml
+```
+
+Open the address on port 8443, such as `https://glodrik.example.com:8443`, and sign in.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `glodrik_name` | the inventory name | The address users open, used on the first run only |
+| `glodrik_admin_password` | `GLODRIK_ADMIN_PASSWORD` | The initial `admin` password, used on the first run only |
+| `glodrik_user` | `glodrik` | The OS account that runs Glodrik |
+| `glodrik_pull` | `true` | Set `false` to use the images already on the host |
+
+If GHCR requires authentication, run `podman login ghcr.io --authfile ~/.config/containers/auth.json` as `glodrik` on the host before the playbook. Use a token with package read permission. The worker gets this login too.
 
 ## Configure HTTPS trust
 
