@@ -5,7 +5,7 @@ description: The API service's settings that can be set in its environment, and 
 
 Most settings are also on the **Settings** page. A value set in the API service's environment wins and locks its field there. The other variables can only be set in the environment.
 
-The Podman installer writes the API's environment to `~/.config/glodrik/api.env` on every run, so changes there are lost. On a Podman installation, use the **Settings** page.
+The Podman installer writes the API's environment into its container definition on every run, so changes there are lost. On a Podman installation, use the **Settings** page.
 
 ## Also on the Settings page
 
