@@ -107,7 +107,7 @@ Editors deprecate a collection or role and delete it with **⋮** on its page or
 
 A **remote source** is a Galaxy server whose collections and roles the Library copies (galaxy.ansible.com, an Automation Hub, or another Glodrik's Library), or a git repository whose roles it imports, with its tags or a branch's commits as their versions ([below](#import-roles-from-git)).
 
-1. Open **Library → Remote sources → New remote source**. Enter the server's URL and, if it needs one, a credential of the type **Galaxy** (for Automation Hub with its SSO URL). Proxy and certificate authorities are set as for projects.
+1. Open **Library → Remote sources → New remote source**. Choose a credential of the type **Galaxy** if the server needs one (for Automation Hub with its SSO URL): the source syncs from the credential's server. Without a credential, enter the server's URL. Proxy and certificate authorities are set as for projects.
 2. Under **Collections**, list what to copy, one per line as in a requirements file: `community.general >=8.0,<10`, or a namespace alone, such as `ansible`, for all its collections. Under **Roles**, list standalone roles, such as `geerlingguy.docker`, with an exact version if you want only that one (`geerlingguy.docker 7.4.1`).
 3. Optionally narrow it under **Filters**: a pattern the version must match, only the latest versions, only versions whose `requires_ansible` allows a given ansible-core version, pre-releases. **Download dependencies** (on by default) copies what the synced versions require; turn it off when the list already names every dependency.
 4. Save, then **Sync now**.
