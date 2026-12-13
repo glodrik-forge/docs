@@ -8,6 +8,8 @@ description: Choose the container image and Ansible dependencies that workers ru
 3. Choose a pull policy and save. Use the environment's inspection to check Ansible, Python, the available tools, and installed collections.
 4. Make it a default (see below), select it on a template or an inventory source, or use its name with the CLI's `--ee` option.
 
+For Windows hosts, the image needs [Ansible's Windows libraries](/use/windows#use-an-environment-with-the-windows-libraries).
+
 ## Default execution environment
 
 Open **Organization → Defaults** and edit the organization or a team to set its default execution environment. A template set to **Default** runs in its team's default, else the organization's, else Glodrik's management EE. The template's page shows which one applies and where it comes from.

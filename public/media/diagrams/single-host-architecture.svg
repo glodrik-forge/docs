@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 680" width="640" height="680" role="img" aria-labelledby="title description">
   <title id="title">Single-host Glodrik architecture</title>
-  <desc id="description">Browsers and CLI clients reach the API through the HTTPS proxy and web frontend. The API stores data in PostgreSQL and exchanges work and events with the worker through Valkey. For each job, the worker starts an execution environment and, when the job connects to hosts over SSH, a connection broker. The broker holds the SSH credentials and opens the connections to the inventory hosts, directly or through a gateway; Ansible in the execution environment only uses them.</desc>
+  <desc id="description">Browsers and CLI clients reach the API through the HTTPS proxy and web frontend. The API stores data in PostgreSQL and exchanges work and events with the worker through Valkey. For each job, the worker starts an execution environment and, when the job connects to hosts, a connection broker. The broker holds the machine credentials and opens the connections to the inventory hosts, directly or through a gateway; Ansible in the execution environment only uses them.</desc>
   <style>
     svg {
       --canvas: #f7f9fa;
