@@ -22,7 +22,23 @@ podman logs --tail 100 glodrik-api
 podman logs --tail 100 glodrik-worker
 ```
 
-Open **Topology** to inspect services, workers, brokers, and gateways. If jobs wait for capacity, check that a worker is online and review its running jobs. Edit a worker for its settings: self-healing for a worker that copies projects, and for a worker that takes syncs how many [Library](/use/library) jobs it runs at a time and how many versions each imports at once. Without a choice, the worker works them out from its CPUs; `GLODRIK_WORKER_LIBRARY_JOBS` and `GLODRIK_WORKER_LIBRARY_THREADS` in the worker's environment win and lock the fields. If environment startup fails, check whether Podman can pull the image and whether it has space to run it.
+Open **Topology** to inspect services, workers, brokers, and gateways. If jobs wait for capacity, check that a worker is online and review its running jobs. If environment startup fails, check whether Podman can pull the image and whether it has space to run it.
+
+## Set how many jobs run at a time
+
+Open **Topology**, select **Workers** and edit the worker:
+
+| Field | Meaning | Default | Variable |
+| --- | --- | --- | --- |
+| **Jobs at a time** | Playbook runs, project syncs and inventory syncs | One per 2 CPUs | `GLODRIK_WORKER_PARALLEL_JOBS` |
+| **Library jobs at a time** | Imports and remote source syncs, beside the other jobs | One per 4 CPUs | `GLODRIK_WORKER_LIBRARY_JOBS` |
+| **Versions each Library job imports at once** | Collection and role versions | The CPUs divided by the Library jobs | `GLODRIK_WORKER_LIBRARY_THREADS` |
+
+The defaults are lower on machines with little RAM; see [Choose a size](/get-started/install#choose-a-size). A change applies within 15 seconds, and running jobs go on. A variable in the worker's environment wins and locks its field.
+
+Jobs of the same template still run one after another, unless the template [allows simultaneous jobs](/use/templates#run-jobs-of-a-template-at-the-same-time).
+
+A worker that copies projects has self-healing among its settings too.
 
 ## Start and stop the services
 
@@ -33,7 +49,7 @@ Open **Topology** to inspect services, workers, brokers, and gateways. If jobs w
 | Stop | `systemctl --user stop glodrik-worker glodrik-proxy.socket glodrik-proxy glodrik-frontend glodrik-api glodrik-postgres glodrik-valkey` |
 | Start | `systemctl --user start glodrik-worker glodrik-proxy` |
 
-Stopping the worker lets a running job finish, for at most 5 minutes.
+Stopping the worker lets running jobs finish, for at most 5 minutes. Jobs waiting for a free slot run after the next start.
 
 The installer writes the files in `~/.config/glodrik` again on each run, except `ca` and `tls`, so changes to the others are lost. Change settings on the **Settings** page instead.
 

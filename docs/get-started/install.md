@@ -9,11 +9,29 @@ See [Architecture](/concepts/architecture) for a diagram of what the installer r
 
 ## Prepare the host
 
-- Use an x86_64 Linux machine with systemd and at least 3 GB of RAM and 20 GB of free disk space, plus room for the collections in the [Library](/use/library). It's tested on AlmaLinux 10 and Red Hat Enterprise Linux 10.
+- Use an x86_64 Linux machine with systemd and at least 2 CPUs, 4 GB of RAM and 20 GB of free disk space, plus room for execution environments and for the collections in the [Library](/use/library). See [Choose a size](#choose-a-size) for larger machines. It's tested on AlmaLinux 10 and Red Hat Enterprise Linux 10.
 - Choose the DNS name or IPv4 address that users will open. Users need to reach TCP 8443 on it.
 - Run the installer from any machine with `ansible-core` 2.17 or newer, or on the host itself. It signs in over SSH as a user who can use sudo, or as root.
 
 The installer is an Ansible playbook. It installs Podman, creates the `glodrik` OS account with services that start at boot, opens port 8443 if firewalld runs, and starts Glodrik as that account. Dedicate the account to Glodrik.
+
+### Choose a size
+
+The worker runs several jobs at the same time. How many depends on the machine's CPUs and RAM:
+
+| CPUs | RAM | Jobs at a time | Library jobs at a time |
+|---|---|---|---|
+| 4 | 4 GB | 2 | 1 |
+| 4 | 8 GB | 2 | 1 |
+| 8 | 16 GB | 4 | 2 |
+| 16 | 32 GB | 8 | 4 |
+| 32 | 64 GB | 16 | 8 |
+
+Jobs are playbook runs, project syncs and inventory syncs. [Library](/use/library) imports and remote source syncs run beside them. Further jobs wait until one is done.
+
+These numbers plan with 1.5 GB of RAM for the system and Glodrik's services and 512 MB per job. That fits playbooks with Ansible's default of 5 forks, whatever the number of hosts. Forks need more: with 20, a job took about 700 MB in our measurements. Choose more RAM if your playbooks use many forks or large variables.
+
+Jobs that mostly wait for their hosts need little CPU. To run more of them at a time, [change the worker's settings](/administration/operate#set-how-many-jobs-run-at-a-time).
 
 ## Install and sign in
 

@@ -17,6 +17,14 @@ Launching needs run on the template. Choosing a credential, inventory, or execut
 
 A relaunch reuses the job's choices. If the template no longer prompts for one of them, launch the template anew.
 
+## Run jobs of a template at the same time
+
+Jobs of the same template run one after another, so a schedule and a launch by hand don't change the same hosts at once. The next job shows why it waits. Select **Allow simultaneous jobs** in the template if its jobs may overlap, for example because each one works on different hosts. Jobs of different templates don't wait for each other.
+
+How many jobs run at a time in total depends on the [worker](/administration/operate#set-how-many-jobs-run-at-a-time).
+
+## Check changes and past runs
+
 Use a host limit to try changes on a small set of hosts first. Verify the target names, credentials, and Git revision on the resulting [job](/use/jobs).
 
 The template's tabs give you its survey, job history, schedules, notifications, permissions, and statistics. Use the template-specific history to investigate past runs without searching across the entire organization.
