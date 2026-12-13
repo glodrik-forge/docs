@@ -3,7 +3,7 @@ title: Set up an SSH gateway
 description: Reach inventory hosts that workers cannot access directly.
 ---
 
-Put the gateway on a Linux host that can reach the target SSH hosts, not on the Glodrik host: Glodrik's containers can't reach their own host's address. The installer sets it up: in the inventory you installed Glodrik with, uncomment the group `glodrik_gateways`, replace `gateway.example.com` with the host's address, and run the playbook again.
+Put the gateway on a Linux host that can reach the target hosts over SSH or, for [Windows](/use/windows), WinRM, not on the Glodrik host: Glodrik's containers can't reach their own host's address. The installer sets it up: in the inventory you installed Glodrik with, uncomment the group `glodrik_gateways`, replace `gateway.example.com` with the host's address, and run the playbook again.
 
 ```sh
 ansible-playbook -i inventory.yml playbook.yml
@@ -51,4 +51,4 @@ For your monitoring system, the workers send the checks as OpenTelemetry metrics
 - `glodrik.gateway.up`: 1 if the worker's latest check reached the gateway, 0 if not.
 - `glodrik.gateway.check.duration`: how long the gateway took to answer, in seconds.
 
-If a task reports an unreachable host, check the gateway's state first, then the gateway-to-target route and the target's machine credential. For long-running jobs, check gateway certificate validity in **Settings** if a reconnect fails late in the run.
+If a task reports an unreachable host, check the gateway's state first, then the gateway-to-target route (for Windows TCP 5986, and 88 for Kerberos) and the target's machine credential. For long-running jobs, check gateway certificate validity in **Settings** if a reconnect fails late in the run.

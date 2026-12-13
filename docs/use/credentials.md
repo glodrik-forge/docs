@@ -8,10 +8,12 @@ Open **Credentials**, create a credential with an appropriate owner, and choose 
 | I need to… | Configure |
 | --- | --- |
 | Clone a private repository | A source control credential on the project. |
-| Connect to an SSH target | A machine credential at the appropriate inventory, host, or default scope. |
+| Connect to a Linux, Unix or [Windows](/use/windows) host | A machine credential at the appropriate inventory, host, or default scope. |
 | Decrypt Ansible Vault data | A Vault credential with the vault ID expected by the files or values. |
 | Authenticate an inventory plugin or cloud playbook | An application credential matching the plugin, or an environment credential where supported. |
 | Reach a service behind a proxy or using a private CA | The applicable proxy or certificate authority credential where Glodrik exposes that field. |
+
+A machine credential's **Platform** decides its fields: Unix connects over SSH, [Windows](/use/windows) over WinRM or SSH. Its connection settings, such as the port, are optional, and the variables of inventories, groups and hosts win over them.
 
 The SSH key of a machine or source control credential may have a passphrase: enter it as **Key passphrase**. If it's wrong, a job warns with the credential's name and goes on without the key, so only the hosts that need it fail; a project sync fails.
 

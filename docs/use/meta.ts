@@ -9,6 +9,7 @@ export default defineMeta({
     "projects",
     "inventories",
     "credentials",
+    "windows",
     "environments",
     "library",
     "templates",
