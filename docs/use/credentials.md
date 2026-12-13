@@ -13,6 +13,8 @@ Open **Credentials**, create a credential with an appropriate owner, and choose 
 | Authenticate an inventory plugin or cloud playbook | An application credential matching the plugin, or an environment credential where supported. |
 | Reach a service behind a proxy or using a private CA | The applicable proxy or certificate authority credential where Glodrik exposes that field. |
 
+The SSH key of a machine or source control credential may have a passphrase: enter it as **Key passphrase**. If it's wrong, a job warns with the credential's name and goes on without the key, so only the hosts that need it fail; a project sync fails.
+
 Give users permission to use a credential for the intended resource. Limit permission to edit or rotate it. If a form omits an expected credential, check its type, organization, and the user's access. When replacing a credential, inspect its usage first and verify a run with the replacement.
 
 Glodrik masks known secrets in job output. Use Ansible's `no_log: true` on tasks that handle sensitive data, and avoid printing passwords or tokens from playbooks.
