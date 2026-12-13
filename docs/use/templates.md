@@ -4,7 +4,7 @@ description: Create a repeatable launch configuration for a playbook.
 ---
 
 1. In **Templates**, choose the folder where the template should live and select **New template**.
-2. Select the project and playbook, the inventory, and an [execution environment](/use/environments) that has the required dependencies. If the playbook is missing, verify that the project has synced and that you are looking at the intended branch.
+2. Select the project and playbook, the inventory, and keep the [default execution environment](/use/environments#default-execution-environment) or choose another one that has the required dependencies. If the playbook is missing, verify that the project has synced and that you are looking at the intended branch.
 3. Set the limit: the hosts or groups to run on, or `all` for every host of the inventory. Add extra variables or Vault credentials if needed, and a [survey](/use/surveys) to collect answers from the person launching.
 4. Select **Prompt on launch** under each setting the person launching may change, such as the limit or the inventory.
 5. Save, open the template, and select **Launch**. Change the prompted settings, answer the survey, review the inputs, then follow the job's output.
