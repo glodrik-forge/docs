@@ -1,6 +1,6 @@
 ---
-title: Install with Podman
-description: Run the web UI, API, worker, database, and HTTPS proxy on one Linux host.
+title: Install Glodrik
+description: Run the web UI, API, worker, database, and HTTPS proxy on one Linux host with Podman or Docker.
 ---
 
 The installer uses the images of its own release.
@@ -13,7 +13,7 @@ See [Architecture](/concepts/architecture) for a diagram of what the installer r
 - Choose the DNS name or IPv4 address that users will open. Users need to reach TCP 8443 on it.
 - Run the installer from any machine with `ansible-core` 2.17 or newer, or on the host itself. It signs in over SSH as a user who can use sudo, or as root.
 
-The installer is an Ansible playbook. It installs Podman, creates the `glodrik` OS account with services that start at boot, opens port 8443 if firewalld runs, and starts Glodrik as that account. Dedicate the account to Glodrik.
+The installer is an Ansible playbook. It installs Podman (unless you [use Docker](#use-docker-instead-of-podman)), creates the `glodrik` OS account with services that start at boot, opens port 8443 if firewalld runs, and starts Glodrik as that account. Dedicate the account to Glodrik.
 
 ### Choose a size
 
@@ -32,6 +32,26 @@ Jobs are playbook runs, project syncs and inventory syncs. [Library](/use/librar
 These numbers plan with 1.5 GB of RAM for the system and Glodrik's services and 512 MB per job. That fits playbooks with Ansible's default of 5 forks, whatever the number of hosts. Forks need more: with 20, a job took about 700 MB in our measurements. Choose more RAM if your playbooks use many forks or large variables.
 
 Jobs that mostly wait for their hosts need little CPU. To run more of them at a time, [change the worker's settings](/administration/operate#set-how-many-jobs-run-at-a-time).
+
+### Use Docker instead of Podman
+
+Glodrik 0.2.1 and later also run with Docker. The installer doesn't install Docker. On the host, install Docker Engine, the Compose plugin and the rootless extras first, from [Docker's repository](https://docs.docker.com/engine/install/) or your own mirror of it:
+
+```sh
+sudo dnf install docker-ce docker-compose-plugin docker-ce-rootless-extras
+```
+
+Then set the engine in `inventory.yml`, the file you create in the next step:
+
+```yaml
+glodrik_container_engine: docker
+```
+
+If something is missing, the playbook stops before it changes anything. Glodrik runs with rootless Docker: the `glodrik` account gets its own Docker daemon, and the system-wide one can stay off. It's tested on AlmaLinux 10 with Docker 29.
+
+With Podman, SELinux also separates Glodrik's containers from each other. With rootless Docker, it doesn't.
+
+To move an existing installation to the other engine, see [Switch between Podman and Docker](/administration/backup-and-upgrade#switch-between-podman-and-docker).
 
 ## Install and sign in
 
@@ -58,10 +78,11 @@ Open the address on port 8443, such as `https://glodrik.example.com:8443`, and s
 |---|---|---|
 | `glodrik_name` | the inventory name | The address users open, used on the first run only |
 | `glodrik_admin_password` | `GLODRIK_ADMIN_PASSWORD` | The initial `admin` password, used on the first run only |
+| `glodrik_container_engine` | `podman` | `podman` or `docker` |
 | `glodrik_user` | `glodrik` | The OS account that runs Glodrik |
 | `glodrik_pull` | `true` | Set `false` to use the images already on the host |
 
-If GHCR requires authentication, run `podman login ghcr.io --authfile ~/.config/containers/auth.json` as `glodrik` on the host before the playbook. Use a token with package read permission. The worker gets this login too.
+If GHCR requires authentication, run `podman login ghcr.io --authfile ~/.config/containers/auth.json` as `glodrik` on the host before the playbook. Use a token with package read permission. With Docker, run `docker login ghcr.io` instead. The worker gets this login too.
 
 ## Install without internet access
 
@@ -82,8 +103,10 @@ The installer generates a self-signed certificate, so browsers show a warning. T
 ```sh
 chmod 644 ~/.config/glodrik/tls/tls.crt ~/.config/glodrik/tls/tls.key
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
-systemctl --user restart glodrik-proxy
+systemctl --user restart glodrik-proxy    # with Docker: docker restart glodrik-proxy
 ```
+
+Run the playbook again afterwards: the worker gets a copy of the certificate, which jobs trust when they install collections and roles from the Library.
 
 For clients using a private CA, configure the CA in the [CLI](/cli/setup) or [reporting callback](/collection/setup).
 

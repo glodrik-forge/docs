@@ -5,7 +5,9 @@ description: The API service's settings that can be set in its environment, and 
 
 Most settings are also on the **Settings** page. A value set in the API service's environment wins and locks its field there. The other variables can only be set in the environment.
 
-The Podman installer writes the API's environment into its container definition on every run, so changes there are lost. On a Podman installation, use the **Settings** page.
+The installer writes the API's environment into its container definition on every run, so changes there are lost. If you used the installer, use the **Settings** page.
+
+From version 0.2.1, secrets can also come from files, such as those a container platform mounts: `GLODRIK_DATABASE_URL_FILE` names a file with the value of `GLODRIK_DATABASE_URL`. The same goes for `GLODRIK_VALKEY_URL`, `GLODRIK_WORKER_TOKEN`, `GLODRIK_SECRET_KEY`, `GLODRIK_METRICS_DATABASE_URL` and `GLODRIK_OIDC_CLIENT_SECRET`. Set either the variable or its file, not both.
 
 ## Also on the Settings page
 
@@ -45,4 +47,4 @@ The Podman installer writes the API's environment into its container definition 
 | `GLODRIK_MANAGEMENT_EE` | The image of Glodrik's management execution environment. Every organization gets it as a built-in execution environment. |
 | `GLODRIK_API_NAME` | The API's name in **Topology**, default the host name. |
 | `GLODRIK_METRICS_DATABASE_URL` | A separate database for the performance figures. Default: the `metrics` schema in Glodrik's database. |
-| `GLODRIK_LIBRARY_DIR` | The directory for the [Library's](/use/library) collection tarballs. Several API instances need the same shared directory. Without it, the Library can't take uploads. The Podman installer uses the volume `glodrik-library`. |
+| `GLODRIK_LIBRARY_DIR` | The directory for the [Library's](/use/library) collection tarballs. Several API instances need the same shared directory. Without it, the Library can't take uploads. The installer uses the volume `glodrik-library`. |

@@ -12,4 +12,4 @@ sidebar:
 - [Configure notification destinations](/administration/notification-destinations) for email, Slack, and Microsoft Teams.
 - [Environment variables](/administration/environment-variables) for settings made in the service's environment.
 
-See [Organizations and access](/concepts/access) to give teams and groups access to automation. See [Install with Podman](/get-started/install) to set up a new instance.
+See [Organizations and access](/concepts/access) to give teams and groups access to automation. See [Install Glodrik](/get-started/install) to set up a new instance.

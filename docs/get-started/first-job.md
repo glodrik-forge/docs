@@ -7,11 +7,13 @@ Use the demo data on an evaluation instance. Its playbooks target `localhost` in
 
 ## Load the demo
 
-On the Podman host, run this as the `glodrik` OS user:
+On the Glodrik host, run this as the `glodrik` OS user:
 
 ```sh
 podman exec glodrik-api python -m glodrik_api demo-data
 ```
+
+With Docker, use `docker exec` instead of `podman exec`.
 
 This loads demo resources into **Default**. Use `--organization` and `--team` to choose a different location. In the web UI, select that organization. If the demo project is still syncing, wait for the sync to finish under **Projects** before trying a launch.
 
