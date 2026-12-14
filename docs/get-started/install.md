@@ -3,7 +3,7 @@ title: Install with Podman
 description: Run the web UI, API, worker, database, and HTTPS proxy on one Linux host.
 ---
 
-The installer uses development images, including pre-releases. Use it for evaluation and testing.
+The installer uses the images of its own release.
 
 See [Architecture](/concepts/architecture) for a diagram of what the installer runs.
 
