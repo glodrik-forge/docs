@@ -3,44 +3,94 @@ title: Back up, restore, and update
 description: Preserve the database and encryption key when moving or updating a Podman installation.
 ---
 
-Run these commands as the `glodrik` OS user on a Podman installation. Set `XDG_RUNTIME_DIR=/run/user/$(id -u)` after switching to that account if its user systemd session is unavailable.
+Run the commands on the host as the `glodrik` OS user, and the playbook as in [Install with Podman](/get-started/install). Set `XDG_RUNTIME_DIR=/run/user/$(id -u)` after switching to that account if its user systemd session is unavailable.
 
 ## Back up
 
-Back up PostgreSQL and the Glodrik configuration directory together. `secrets.env` contains the key needed to decrypt stored credentials. Store the files somewhere protected and keep the restore procedure with them.
+Back up PostgreSQL, the Library's volume, the Glodrik configuration directory and the installation's Podman secrets together. The secret `glodrik-secret-key` holds the key needed to decrypt stored credentials; the volume `glodrik-library` holds the Library's collection tarballs, which the database refers to. Store the files somewhere protected and keep the restore procedure with them.
 
 ```sh
 umask 077
 podman exec glodrik-postgres pg_dump -U glodrik -Fc glodrik > glodrik.dump
 tar -C ~/.config -czf glodrik-config.tar.gz glodrik
+if podman volume exists glodrik-library; then
+  podman volume export glodrik-library > glodrik-library.tar
+fi
+for s in POSTGRES_PASSWORD=glodrik-postgres-password VALKEY_PASSWORD=glodrik-valkey-password \
+  GLODRIK_WORKER_TOKEN=glodrik-worker-token GLODRIK_SECRET_KEY=glodrik-secret-key; do
+  echo "${s%%=*}=$(podman secret inspect --showsecret --format '{{.SecretData}}' "${s#*=}")"
+done > glodrik-secrets.env
 ```
 
 ## Restore
 
 Restore on a new host or during a maintenance window. Replacing the destination database destroys its current contents. Verify the destination and keep a separate backup before doing so.
 
-Prepare the host and the `glodrik` account as in [Install with Podman](/get-started/install), and clone the repository as the `glodrik` user. Then unpack the configuration from the same backup as the dump, run the installer, and replace its new database with the dump:
+1. On the new host, as root, create the account: `useradd -m glodrik`.
+2. As `glodrik`, unpack the configuration from the same backup as the dump and put the secrets in it:
 
-```sh
-mkdir -p ~/.config
-tar -C ~/.config -xzf glodrik-config.tar.gz
-~/glodrik/install/podman/setup.sh
-systemctl --user stop glodrik-worker glodrik-proxy.socket glodrik-proxy glodrik-frontend glodrik-api
-podman exec glodrik-postgres dropdb -U glodrik glodrik
-podman exec glodrik-postgres createdb -U glodrik glodrik
-podman exec -i glodrik-postgres pg_restore -U glodrik -d glodrik < glodrik.dump
-~/glodrik/install/podman/setup.sh
-```
+   ```sh
+   mkdir -p ~/.config
+   tar -C ~/.config -xzf glodrik-config.tar.gz
+   install -m 600 glodrik-secrets.env ~/.config/glodrik/secrets.env
+   ```
 
-The second installer run starts the services again. Check sign-in, project and inventory visibility, and a test job that uses a restored credential.
+3. Run the playbook with the new host in the inventory. It stores the secrets from `secrets.env` as Podman secrets and removes the file.
+4. As `glodrik`, replace the new database with the dump:
+
+   ```sh
+   systemctl --user stop glodrik-worker glodrik-proxy.socket glodrik-proxy glodrik-frontend glodrik-api
+   podman exec glodrik-postgres dropdb -U glodrik glodrik
+   podman exec glodrik-postgres createdb -U glodrik glodrik
+   podman exec -i glodrik-postgres pg_restore -U glodrik -d glodrik < glodrik.dump
+   if test -f glodrik-library.tar; then
+     podman volume import glodrik-library glodrik-library.tar
+   fi
+   ```
+
+5. Run the playbook again. It updates the database if the dump is from an older version and starts the services. Check sign-in, project and inventory visibility, and a test job that uses a restored credential.
 
 ## Update
 
-Back up before pulling new images or migrating the database.
+Read the [release notes](/release-notes) and [back up](#back-up) before updating. For Glodrik 0.1.0 to 0.2.0, follow the [PostgreSQL upgrade](#upgrade-from-glodrik-010-to-020) below.
+
+For releases that keep the same PostgreSQL major version, download and unpack the new installer as in [Install with Podman](/get-started/install). Copy your existing `inventory.yml` into the new installer directory and run:
 
 ```sh
-git -C ~/glodrik pull --ff-only
-~/glodrik/install/podman/setup.sh
+ansible-playbook -i inventory.yml playbook.yml
 ```
 
-The installer regenerates the deployment configuration, preserving `secrets.env`, `ca`, and `tls`. Record any local service-file customizations before updating. Check the [release notes](/release-notes), then verify the instance with [service status and logs](/administration/operate).
+The playbook pulls the release's images (mirror them first without internet access) and regenerates the deployment configuration, preserving `ca` and `tls`. It restarts Glodrik only if an image, a setting, or the database version changed; a running job finishes first. Gateways in the inventory are updated too. An installer older than the installed Glodrik stops before it changes anything, as the database can't go back. Record any local service-file customizations before updating. Check the [release notes](/release-notes), then verify the instance with [service status and logs](/administration/operate).
+
+### Upgrade from Glodrik 0.1.0 to 0.2.0
+
+Glodrik 0.2.0 uses PostgreSQL 19. It cannot open the PostgreSQL 18 data directory. Plan a maintenance window to save a database dump with PostgreSQL 18, then restore it into an empty PostgreSQL 19 database. See [PostgreSQL's major upgrade guide](https://www.postgresql.org/docs/19/upgrading.html).
+
+1. Download and unpack the new installer. If you installed with `setup.sh`, copy the new installer's `inventory.yml.example` to `inventory.yml` and set it to the existing host and installation settings. Keep the same Glodrik OS account. [Back up the existing installation](#back-up), including its encryption key, and keep the backup outside Podman.
+2. Let active jobs finish. As the Glodrik OS user, stop the application services and take the final database dump while PostgreSQL 18 is still running:
+
+   ```sh
+   systemctl --user stop glodrik-worker glodrik-proxy.socket glodrik-proxy glodrik-frontend glodrik-api
+   umask 077
+   podman exec glodrik-postgres pg_dump -U glodrik -Fc glodrik > glodrik-final.dump
+   podman exec -i glodrik-postgres pg_restore --list < glodrik-final.dump
+   ```
+
+3. Confirm that the dump succeeded and the archive lists its entries. Keep a copy with your backup before removing the old database volume. The following commands delete the PostgreSQL 18 data from the host:
+
+   ```sh
+   systemctl --user stop glodrik-postgres
+   podman volume rm glodrik-postgres
+   ```
+
+4. Run the new installer with `ansible-playbook -i inventory.yml playbook.yml`. It initializes PostgreSQL 19. Keep the instance in maintenance until the restore is complete.
+5. As the Glodrik OS user, stop the application services, replace the empty database and restore the final dump:
+
+   ```sh
+   systemctl --user stop glodrik-worker glodrik-proxy.socket glodrik-proxy glodrik-frontend glodrik-api
+   podman exec glodrik-postgres dropdb -U glodrik glodrik
+   podman exec glodrik-postgres createdb -U glodrik glodrik
+   podman exec -i glodrik-postgres pg_restore --exit-on-error -U glodrik -d glodrik < glodrik-final.dump
+   ```
+
+6. After a successful restore, run the new installer again to apply the database migrations and start Glodrik. Sign in, check your projects and inventories, and run a test job with an existing credential before ending maintenance.

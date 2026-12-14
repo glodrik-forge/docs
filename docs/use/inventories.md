@@ -6,11 +6,11 @@ description: Manage hosts, groups, variables, and synchronized inventory sources
 ## Set up hosts and groups
 
 1. Open **Inventories → New inventory**, choose the owner, and save it.
-2. Open **Hosts** to add targets. Give each host a stable inventory name and set its connection address if different.
+2. Open **Hosts** to add targets. Give each host a stable inventory name and set its connection address if different. A host without a port uses its group's or credential's, else the connection's default, such as 22 for SSH.
 3. Use **Groups** to organize hosts and share variables. Select applicable machine credentials and gateways for your hosts.
 4. Check the effective variables for a host or group before a launch. Review where a value came from when the same key appears at several levels.
 
-[![Inventory Hosts table with the address, origin, and last job result for each demo host. One host is marked unreachable.](/media/screenshots/inventory.webp)](/media/screenshots/inventory.webp)
+[![The Production inventory shows host addresses, their NetBox source, and their last job results.](/media/screenshots/inventory.webp)](/media/screenshots/inventory.webp)
 
 ## Sync from a source
 
@@ -19,5 +19,9 @@ Open the inventory's **Sources** tab. Add a project-backed source by selecting a
 Glodrik also has built-in sources for NetBox, Foreman or Red Hat Satellite, Amazon EC2, and Checkmk, which need no project. Choose the source type, select the matching credential, and enter the plugin options shown on the form.
 
 Run the source's sync, open its job for output, and check the imported hosts and groups. You can combine manually managed entries with multiple sources. Source order affects how overlapping variables are resolved. Edit data managed by a source at its origin, or review the variable layers when you need an inventory override.
+
+A source's `ansible_host` and `ansible_port` become the host's address and port, also when they're templates of the host's own variables, such as `ansible_host: "{{ qemu_vm_ip }}"` with `qemu_vm_ip` in `host_vars`. An address that can't be worked out during the sync, because it needs facts or an undefined variable, is left out with a warning, and the host's name is its address. Logins such as `ansible_user` are left out with a warning too: Glodrik connects through credentials and gateways.
+
+From a source or set by hand, `ansible_connection` can be `ssh`, `psrp` or `winrm` (see [Windows hosts](/use/windows)), or `local`: such a host runs in the execution environment.
 
 Use **Sync after the project** on a project-backed source to pick up project changes automatically or **Update on launch** to refresh before a job, subject to the source's cache setting. An inventory can also [schedule source syncs](/use/schedules).
