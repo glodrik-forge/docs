@@ -86,15 +86,70 @@ If GHCR requires authentication, run `podman login ghcr.io --authfile ~/.config/
 
 ## Install without internet access
 
-The hosts download the images in `images.txt`. Copy them into your own registry, keeping their paths, for example with `skopeo`:
+The collections are in the installer, so the machine that runs it needs no internet access. The hosts need the packages of their distribution and the release's container images. Get the images from [your own registry](#use-your-own-registry), or [import them from files](#import-the-images-from-files).
 
-```sh
-while read -r image; do
-  skopeo copy --all "docker://$image" "docker://registry.example.com/${image#*/}"
-done < images.txt
+### Use your own registry
+
+If you have a registry such as Quay, Harbor, Satellite or Zot, mirror these repositories with these tags. `<version>` is Glodrik's version, such as `0.2.1`:
+
+| Repository | Tag | Needed by |
+|---|---|---|
+| `ghcr.io/glodrik-forge/glodrik-api` | `<version>` | Glodrik |
+| `ghcr.io/glodrik-forge/glodrik-worker` | `<version>` | Glodrik |
+| `ghcr.io/glodrik-forge/glodrik-frontend` | `<version>` | Glodrik |
+| `ghcr.io/glodrik-forge/glodrik-broker` | `<version>` | Glodrik's worker |
+| `ghcr.io/glodrik-forge/glodrik-management-ee` | `<version>` | Glodrik's worker |
+| `ghcr.io/glodrik-forge/glodrik-gateway` | `<version>` | Gateways |
+| `quay.io/hummingbird/postgresql` | `19` | Glodrik |
+| `quay.io/hummingbird/valkey` | `9` | Glodrik |
+| `quay.io/hummingbird/nginx` | `1` | Glodrik |
+
+The tags of `quay.io/hummingbird` get updates, so sync them regularly. The installer's `images.txt` has the same list for its release.
+
+Then set where the images are in `inventory.yml`. The name and tag of each image stay the same:
+
+```yaml
+glodrik_image_ghcr_registry: registry.example.com/glodrik-forge
+glodrik_image_hummingbird_registry: registry.example.com/hummingbird
+glodrik_gateway_image_ghcr_registry: registry.example.com/glodrik-forge
 ```
 
-Then set `glodrik_image_ghcr_registry: registry.example.com/glodrik-forge` and `glodrik_image_hummingbird_registry: registry.example.com/hummingbird` in `inventory.yml`, and `glodrik_gateway_image_ghcr_registry` for gateways. The machine that runs the installer needs nothing else from the internet: the collections are in the installer.
+The last one is for gateways.
+
+### Import the images from files
+
+1. On a machine with internet access and Podman, in the unpacked installer, download the images and save them:
+
+   ```sh
+   xargs -n 1 podman pull < images.txt
+   podman save -m -o glodrik-images.tar $(grep -vE 'broker|management-ee|gateway' images.txt)
+   podman save -m -o glodrik-worker-images.tar $(grep -E 'broker|management-ee' images.txt)
+   podman save -o glodrik-gateway-image.tar $(grep gateway images.txt)
+   ```
+
+   The last file is only for gateways. With Docker, use `docker pull` and `docker save` without `-m`.
+
+2. Copy the files to the Glodrik host, where the `glodrik` account can read them, and the gateway's file to the gateway hosts.
+3. Set `glodrik_pull: false` in `inventory.yml`, and `glodrik_gateway_pull: false` for gateways. Run the playbook. On a new host, it sets up the `glodrik` account and stops with `Some required images are not present on the host.`
+4. On the Glodrik host, import the images as `glodrik`:
+
+   ```sh
+   export XDG_RUNTIME_DIR=/run/user/$(id -u)
+   podman load -i glodrik-images.tar
+   ```
+
+   With Docker, use `docker load` instead of `podman load`.
+
+5. Run the playbook again. It starts Glodrik. On new gateway hosts, it then stops with the same message: import `glodrik-gateway-image.tar` there as in step 4 and run it once more.
+6. The worker keeps its images in its own storage. On the Glodrik host, import them as `glodrik`:
+
+   ```sh
+   podman exec -i glodrik-worker podman load < glodrik-worker-images.tar
+   ```
+
+   With Docker, use `docker exec` instead of `podman exec`.
+
+For an update, import the new release's files on all hosts before you run its playbook. Import the images of your own [execution environments](/use/environments) as in step 6 too, and set their pull policy to **If missing** or **Never**.
 
 ## Configure HTTPS trust
 

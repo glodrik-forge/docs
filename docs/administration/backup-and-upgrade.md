@@ -97,7 +97,7 @@ For releases that keep the same PostgreSQL major version, download and unpack th
 ansible-playbook -i inventory.yml playbook.yml
 ```
 
-The playbook pulls the release's images (mirror them first without internet access) and regenerates the deployment configuration, preserving `ca` and `tls`. It restarts Glodrik only if an image, a setting, or the database version changed; a running job finishes first. Gateways in the inventory are updated too. An installer older than the installed Glodrik stops before it changes anything, as the database can't go back. Record any local service-file customizations before updating. Check the [release notes](/release-notes), then verify the instance with [service status and logs](/administration/operate).
+The playbook pulls the release's images ([mirror or import them](/get-started/install#install-without-internet-access) first without internet access) and regenerates the deployment configuration, preserving `ca` and `tls`. It restarts Glodrik only if an image, a setting, or the database version changed; a running job finishes first. Gateways in the inventory are updated too. An installer older than the installed Glodrik stops before it changes anything, as the database can't go back. Record any local service-file customizations before updating. Check the [release notes](/release-notes), then verify the instance with [service status and logs](/administration/operate).
 
 ### Upgrade from Glodrik 0.1.0 to 0.2.0
 
