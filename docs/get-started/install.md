@@ -38,7 +38,7 @@ Jobs that mostly wait for their hosts need little CPU. To run more of them at a 
 Download the installer from [GitHub Releases](https://github.com/glodrik-forge/glodrik/releases): `glodrik-installer-<version>.tar.gz` and its `.sha256` file. It has the playbook, the Ansible collections it uses, and `images.txt`, the release's images. In the commands below, set `version` to the release you downloaded.
 
 ```sh
-version=0.2.0rc2
+version=0.2.0
 sha256sum -c "glodrik-installer-${version}.tar.gz.sha256"
 tar -xzf "glodrik-installer-${version}.tar.gz"
 cd "glodrik-installer-${version}"
