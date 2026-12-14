@@ -16,11 +16,16 @@ export default defineConfig({
         owner: "glodrik-forge",
         repo: "ansible-collection-glodrik.report",
       }),
+      githubReleases({
+        prefix: "release-notes/platform",
+        owner: "glodrik-forge",
+        repo: "ansible-collection-glodrik.platform",
+      }),
     ],
   },
   changelog: {
     title: "Release notes",
-    description: "Every release of Glodrik and the glodrik.report collection, newest first.",
+    description: "Every release of Glodrik and its Ansible collections, newest first.",
   },
   github: { owner: "glodrik-forge", repo: "docs" },
   theme: {

@@ -9,7 +9,7 @@ name: Docs
   push:
     branches: [main]
   schedule:
-    - cron: "17 5 * * *"  # picks up new releases of Glodrik and the collection
+    - cron: "17 5 * * *"  # picks up new releases of Glodrik and its collections
   workflow_dispatch: {}
 
 permissions: {}
