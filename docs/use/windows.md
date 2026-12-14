@@ -3,7 +3,11 @@ title: Windows hosts
 description: Prepare Windows hosts, create their credential, and run playbooks on them.
 ---
 
-Glodrik connects to Windows over WinRM or SSH, directly or through a [gateway](/administration/gateways). It's tested with Windows Server 2025.
+Glodrik connects to Windows over WinRM or SSH, directly or through a [gateway](/administration/gateways). Windows Server 2025 is the tested target. Start with one host and confirm that a short playbook can connect before you run against a group.
+
+1. Choose [WinRM over HTTPS](#prepare-winrm) or [SSH](#ssh) and prepare the host.
+2. [Create a Windows machine credential](#create-the-credential) and assign it to the host, group, or template.
+3. [Run a connection test](#run-a-connection-test) with your template limited to that host.
 
 ## Choose a login
 
@@ -30,20 +34,13 @@ Run the commands in PowerShell as an administrator, or roll out the same setting
     Enable-PSRemoting -Force
     ```
 
-2. Add an HTTPS listener with a certificate for the name Glodrik connects to. With a certificate from your own CA in the machine's store:
+2. Add an HTTPS listener. Use a server certificate for the DNS name Glodrik connects to, installed in the computer's personal certificate store. See [Microsoft's WinRM HTTPS setup guide](https://learn.microsoft.com/en-us/troubleshoot/windows-client/system-management-components/configure-winrm-for-https) for the certificate requirements.
 
-    ```powershell
-    $name = 'web01.example.com'
-    $cert = Get-ChildItem Cert:\LocalMachine\My -DnsName $name | Select-Object -First 1
-    New-Item -Path WSMan:\localhost\Listener -Transport HTTPS -Address * -CertificateThumbPrint $cert.Thumbprint -Force
-    ```
-
-    Without a CA, create a certificate before adding the listener, and copy the text this prints for the credential:
-
-    ```powershell
-    $cert = New-SelfSignedCertificate -DnsName $name -CertStoreLocation Cert:\LocalMachine\My -NotAfter (Get-Date).AddYears(3)
-    "-----BEGIN CERTIFICATE-----`n" + [Convert]::ToBase64String($cert.RawData, 'InsertLineBreaks') + "`n-----END CERTIFICATE-----"
-    ```
+   ```powershell
+   $name = 'web01.example.com'
+   $cert = Get-ChildItem Cert:\LocalMachine\My -DnsName $name | Select-Object -First 1
+   New-Item -Path WSMan:\localhost\Listener -Transport HTTPS -Address * -CertificateThumbPrint $cert.Thumbprint -Force
+   ```
 
 3. Open the port, for the addresses of your Glodrik workers or the gateway only:
 
@@ -56,7 +53,7 @@ Run the commands in PowerShell as an administrator, or roll out the same setting
     ```powershell
     Enable-WSManCredSSP -Role Server -Force                        # CredSSP
     Set-Item WSMan:\localhost\Service\Auth\Certificate $true       # client certificate
-    Set-Item WSMan:\localhost\Service\Auth\Basic $true             # Basic
+    Set-Item WSMan:\localhost\Service\Auth\Basic $true             # Basic, HTTPS only
     ```
 
 HTTP on port 5985 also works. Except with Basic, the messages are then encrypted by the login itself.
@@ -65,11 +62,13 @@ HTTP on port 5985 also works. Except with Basic, the messages are then encrypted
 
 1. Open **Credentials → New credential**, choose the owner, and keep the type **Machine**.
 2. Enter the **Username**: `user` for a local account, `user@example.com` or `EXAMPLE\user` for a domain account.
-3. Set **Platform** to **Windows**. Leave **Connection** and **Login method** on their defaults for Negotiate over HTTPS, or choose others.
+3. Set **Platform** to **Windows**, then choose your connection and login method. For WinRM, the defaults are Negotiate over HTTPS.
 4. Enter the password. The **Become password** is for tasks that run as another user.
 5. If the hosts' certificates come from your own CA or are self-signed, open **Connection settings** and add the CA's or the self-signed certificates under **Server certificate authorities**.
 
-Select the credential on the hosts or their group, or make it the template's or a default, as for other [machine credentials](/use/credentials).
+Select the credential on the host or its group, use it on the template, or set it as a default. See [Machine credentials](/use/credentials) for how Glodrik picks a credential.
+
+[![Details of a Windows machine credential using Kerberos and WinRM over HTTPS.](/media/screenshots/windows-credential.webp)](/media/screenshots/windows-credential.webp)
 
 ## Set it per host or group
 
@@ -77,8 +76,8 @@ All connection settings of a credential are optional. Ansible's connection varia
 
 ```yaml
 ansible_connection: winrm
-ansible_winrm_transport: credssp
-ansible_winrm_server_cert_validation: ignore
+ansible_winrm_transport: ntlm
+ansible_winrm_scheme: https
 ```
 
 `ansible_connection` can be `psrp`, `winrm` or `ssh`. Logins such as `ansible_user` and `ansible_password` always come from the credential, and connection variables can't be templates. Set a port as the host's **Port** or a group's `ansible_port`; without one Glodrik uses 5986 for HTTPS, 5985 for HTTP and 22 for SSH.
@@ -87,7 +86,10 @@ ansible_winrm_server_cert_validation: ignore
 
 Glodrik's management EE has what Windows hosts need. Your own [execution environment](/use/environments) needs the Python package `pypsrp`, or `pywinrm` for `ansible_connection: winrm`, and the collection `ansible.windows`. It needs no Kerberos or CredSSP libraries, because Glodrik logs in outside of it. For SSH it needs the collection only.
 
-Check the connection with a first playbook:
+## Run a connection test
+
+Add the Windows host to an [inventory](/use/inventories) in a group named `windows`, and create a [template](/use/templates) for this playbook. Set the template's **Limit** to the test host's inventory name.
+
 
 ```yaml
 - hosts: windows
@@ -99,6 +101,10 @@ Check the connection with a first playbook:
     - name: Show the user
       ansible.windows.win_whoami:
 ```
+
+After launch, open **Hosts** to see whether the test host was reached. Open **Output** for the responses from `win_ping` and `win_whoami`.
+
+[![The Hosts tab of a completed Windows baseline job shows results per server.](/media/screenshots/windows.webp)](/media/screenshots/windows.webp)
 
 To run a task as another user, use `become: true` with `become_user`. Glodrik runs it with the credential's become password. Accounts like `SYSTEM` need none.
 

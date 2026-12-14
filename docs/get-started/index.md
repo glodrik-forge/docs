@@ -12,4 +12,4 @@ Already have access to an instance? Sign in, choose your organization from the s
 
 The **Overview** page shows recent job activity, failures, and upcoming schedules for the selected organization. Use **Open list** to drill into the activity behind a panel.
 
-[![Glodrik Overview showing the organization selector, job activity and duration charts, and recent failures.](/media/screenshots/overview.webp)](/media/screenshots/overview.webp)
+[![Glodrik Overview showing the Acme organization, 30 days of job activity, and recent failures.](/media/screenshots/overview.webp)](/media/screenshots/overview.webp)

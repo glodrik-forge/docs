@@ -35,12 +35,13 @@ Jobs that mostly wait for their hosts need little CPU. To run more of them at a 
 
 ## Install and sign in
 
-Download the installer of the release you want from [the releases](https://github.com/glodrik-forge/glodrik/releases): `glodrik-installer-<version>.tar.gz` and its `.sha256` file. It has the playbook, the Ansible collections it uses, and `images.txt`, the release's images.
+Download the installer from [GitHub Releases](https://github.com/glodrik-forge/glodrik/releases): `glodrik-installer-<version>.tar.gz` and its `.sha256` file. It has the playbook, the Ansible collections it uses, and `images.txt`, the release's images. In the commands below, set `version` to the release you downloaded.
 
 ```sh
-sha256sum -c glodrik-installer-0.1.0.tar.gz.sha256
-tar -xzf glodrik-installer-0.1.0.tar.gz
-cd glodrik-installer-0.1.0
+version=0.2.0rc2
+sha256sum -c "glodrik-installer-${version}.tar.gz.sha256"
+tar -xzf "glodrik-installer-${version}.tar.gz"
+cd "glodrik-installer-${version}"
 cp inventory.yml.example inventory.yml
 ```
 
@@ -85,5 +86,7 @@ systemctl --user restart glodrik-proxy
 ```
 
 For clients using a private CA, configure the CA in the [CLI](/cli/setup) or [reporting callback](/collection/setup).
+
+Updating an existing instance? Follow [Back up, restore, and update](/administration/backup-and-upgrade).
 
 Continue with [your first job](/get-started/first-job). If a service fails to start, see [Operate a Glodrik instance](/administration/operate).

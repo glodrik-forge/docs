@@ -3,7 +3,39 @@ title: Library
 description: Publish collections and roles, install them with ansible-galaxy, and copy content from other Galaxy servers and git repositories.
 ---
 
-The **Library** is each organization's own Galaxy server. `ansible-galaxy` publishes to it and installs from it, and Glodrik's project syncs and CLI test runs install from it without extra setup. It has collections and standalone roles.
+The **Library** is your organization's Galaxy server. Use it to share collections and standalone roles with your team, or to make a local copy of content from other Galaxy servers.
+
+- [Install content](#install-content) from the Library with `ansible-galaxy`.
+- [Publish a collection](#publish-a-collection) or [upload a standalone role](#roles).
+- [Copy content from another Galaxy server](#copy-collections-from-other-servers) or [import roles from Git](#import-roles-from-git).
+
+## Install content
+
+1. Open **Library → Use the Library** in the organization you want to use.
+2. Copy the configuration into your project's `ansible.cfg`. Use the Galaxy server URL shown on the page.
+
+   ```ini
+   [galaxy]
+   server_list = glodrik
+
+   [galaxy_server.glodrik]
+   url = https://glodrik.example.com/api/library/Acme/
+   ```
+
+3. Select **Create token** and copy your personal API token. Set it in your shell using the command on the page. Keep the token out of `ansible.cfg` and version control.
+4. Open **Library → Collections**, choose a collection and version, and copy its install command. For example:
+
+   ```sh
+   ansible-galaxy collection install acme_windows.server:1.2.0
+   ```
+
+   If your project already has a `requirements.yml`, run `ansible-galaxy install -r requirements.yml`. Your token can install content you have permission to see.
+
+[![Use the Library page with connection setup, token instructions, and commands for installing and publishing.](/media/screenshots/library-install.webp)](/media/screenshots/library-install.webp)
+
+### Install requirements when Glodrik runs a job
+
+Project syncs and CLI test runs use the servers listed under **Organization → Galaxy servers**, with access based on the project's owner. New organizations have their Library first. An organization admin can change the order or add another server for collections that the Library doesn't carry. Standalone roles come from the first server that serves roles, so copy the roles you need into the Library if it comes first.
 
 ## Namespaces and who may do what
 
@@ -23,42 +55,16 @@ A namespace's icon shows beside it and its collections and roles. Editors upload
 
 ## Publish a collection
 
-Build the collection and publish it with a [personal API token](/api/authentication) of a namespace editor:
+You need **Editor** access on the [namespace](#namespaces-and-who-may-do-what). In the web UI, open the namespace, select **Upload**, and choose the collection archive. To publish from your terminal, [configure the Library and your token](#install-content), then run these commands from the collection's source directory:
 
 ```sh
 ansible-galaxy collection build --output-path dist
-ansible-galaxy collection publish dist/acme-tools-1.2.0.tar.gz \
-  --server https://glodrik.example.com/api/library/Acme/ --token "$GLODRIK_TOKEN"
+ansible-galaxy collection publish dist/acme-tools-1.2.0.tar.gz
 ```
 
-Or open the namespace and choose **Upload**, then drop the tarball. `ansible-galaxy` publishes roles only to galaxy.ansible.com; to publish roles from CI, tag them in git and let a [remote source](#import-roles-from-git) import the tags.
-
-Glodrik then imports the version as a job, without network, in its management execution environment. The import checks the manifest and each file's checksum and reads the README, `meta/runtime.yml` and the documentation of each module and plugin. The job's output is the version's **Import log**; a failed import shows up in **Jobs** with its reason, such as "Manifest doesn't match the files". The version can be installed once its import succeeded.
+Open the version's **Import log** to check the result. The version is ready to install when the import succeeds. If it fails, the log explains what to fix in the archive. For roles, [upload the archive](#roles) or [import it from Git](#import-roles-from-git).
 
 A version can't change: the same version with other content is refused ("Version already exists"); the same file again changes nothing. The largest tarball is set on the **Settings** page (default 100 MB).
-
-## Install
-
-**Library → Install** shows the organization's URL and an `ansible.cfg` to copy:
-
-```ini
-[galaxy]
-server_list = glodrik
-
-[galaxy_server.glodrik]
-url = https://glodrik.example.com/api/library/Acme/
-```
-
-Give `ansible-galaxy` your token in the environment, then install as from any Galaxy server:
-
-```sh
-export ANSIBLE_GALAXY_SERVER_GLODRIK_TOKEN=<your token>
-ansible-galaxy collection install acme.tools:1.2.0
-```
-
-A token installs what its user may see.
-
-**Project syncs and CLI test runs** install their requirements files from the organization's **Galaxy servers** (**Organization → Galaxy servers**). The Library is the first entry of a new organization; each job gets a token of its own that sees what the project's owner may use. Organization admins can move or remove the entry. Collections the Library doesn't have come only from servers listed after it; add a remote source to copy them into the Library instead.
 
 ## Roles
 
@@ -85,9 +91,9 @@ roles:
 
 `ansible-galaxy install -r requirements.yml` installs both; project syncs and CLI test runs install `roles/requirements.yml` from the Library the same way. `ansible-galaxy` asks only the first server of its list that serves roles, so with the Library first, every role comes from the Library: copy the ones you need from galaxy.ansible.com with a remote source.
 
-**Library → Roles** lists the standalone roles and the roles in the latest version of each collection, named as playbooks use them (`acme.linux.ssh`); the **Packaged** filter tells them apart. A standalone role's page has the tabs of a collection's page without **Contents**: its README is on **Details**, its **Dependencies** are the roles it needs. Sections a README folds with `<details>`, as docsible writes argument specs, show folded as on GitHub and GitLab. A role in a collection opens its collection's **Contents** with the role's documentation.
+**Library → Roles** lists the standalone roles and the roles in the latest version of each collection, named as playbooks use them (`acme.linux.ssh`); the **Packaged** filter tells them apart. Open a standalone role's **Details** for its README and **Dependencies** for the roles it needs. A role in a collection opens its collection's **Contents** with the role's documentation.
 
-## A collection's page
+## Browse a collection
 
 **Library → Collections** lists every collection you may see; the search also finds module and plugin names. A collection's page has a version picker and these tabs:
 
@@ -101,6 +107,8 @@ roles:
 | Used by | Projects whose last sync installed the collection, with the version. |
 | Permissions | The namespace's. |
 
+[![The Contents tab of the demo Windows collection lists its modules, roles, and playbooks.](/media/screenshots/library-collection.webp)](/media/screenshots/library-collection.webp)
+
 Editors deprecate a collection or role and delete it with **⋮** on its page or in the lists. Deprecated ones are marked and still install. Deleting a version, or a collection or role with all its versions, names the projects whose last sync installed it; their next sync needs another version. A collection or role whose last version was deleted stays, empty, until it's deleted itself.
 
 ## Copy collections from other servers
@@ -112,9 +120,9 @@ A **remote source** is a Galaxy server whose collections and roles the Library c
 3. Optionally narrow it under **Filters**: a pattern the version must match, only the latest versions, only versions whose `requires_ansible` allows a given ansible-core version, pre-releases. **Download dependencies** (on by default) copies what the synced versions require; turn it off when the list already names every dependency.
 4. Save, then **Sync now**.
 
-A sync is a job: it downloads what's new in batches of up to 256 MB, checks each file against the server's checksum and imports each version as an upload would be, so even a large sync needs little memory. Each version shows up in the Library as soon as it's imported; if a sync fails, what it brought until then stays. A version that can't be downloaded or imported is a warning; if none of the new versions comes in, the sync fails. Synced collections and roles go into the namespace of their name, which the sync creates with the source's owner. When the filters change, the next sync removes the versions this source brought that they no longer pick, such as those whose `requires_ansible` no longer fits the ansible-core version. It keeps versions the server no longer lists, uploads and versions from other sources, and collections or roles no longer named in "What to sync". A sync also copies the icons of the namespaces it fills when they changed on the server.
+Open the sync job to see what was imported or why an item failed. Versions become available as they finish importing. If a sync stops partway through, the versions already imported stay available. The first sync can take longer when a collection has many versions. Use **Latest versions** if you only need the newest matching versions.
 
-A worker downloads and imports several versions at once and runs several Library jobs beside its other jobs, as many as its CPUs and RAM allow. A first sync of a large collection with all its versions still takes a while (all of `community.general`, over 300 versions, about ten minutes on 8 CPUs); the **Latest** filter keeps it short.
+Changing filters can remove versions that this source previously imported. Versions already missing from the remote server, uploads, versions from other sources, and entries removed from **What to sync** stay in the Library. Synced content goes to the namespace in its name. If the namespace is new, it takes the source's owner.
 
 Editors of the source's owner create and change it; users who may use it sync it.
 

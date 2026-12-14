@@ -10,7 +10,7 @@ description: Manage hosts, groups, variables, and synchronized inventory sources
 3. Use **Groups** to organize hosts and share variables. Select applicable machine credentials and gateways for your hosts.
 4. Check the effective variables for a host or group before a launch. Review where a value came from when the same key appears at several levels.
 
-[![Inventory Hosts table with the address, origin, and last job result for each demo host. One host is marked unreachable.](/media/screenshots/inventory.webp)](/media/screenshots/inventory.webp)
+[![The Production inventory shows host addresses, their NetBox source, and their last job results.](/media/screenshots/inventory.webp)](/media/screenshots/inventory.webp)
 
 ## Sync from a source
 
