@@ -11,8 +11,44 @@ See [Architecture](/concepts/architecture) for a diagram of what the installer r
 
 - Use an x86_64 Linux machine with systemd and at least 2 CPUs, 4 GB of RAM and 20 GB of free disk space, plus room for execution environments and for the collections in the [Library](/use/library). See [Choose a size](#choose-a-size) for larger machines. It's tested on AlmaLinux 10, Red Hat Enterprise Linux 10, Debian 13 and Ubuntu 26.04 LTS.
 - Choose the DNS name or IPv4 address that users will open. Users need to reach Glodrik's port on it: TCP 8443, unless you set another with `glodrik_port`.
-- Run the installer from any machine with `ansible-core` 2.16 or newer, or on the host itself: `sudo apt install ansible-core` on Debian and Ubuntu, `sudo dnf install ansible-core` on AlmaLinux and Red Hat Enterprise Linux. It signs in over SSH as a user who can use sudo, or as root.
-- The commands on this site run as the `glodrik` account through `sudo`. Debian doesn't install `sudo` when you set a root password during its setup: install it with `apt install sudo` as root, or run the commands as root without `sudo`.
+- Run the installer from any machine with `ansible-core` 2.16 or newer, or on the host itself. It signs in over SSH as a user who can use sudo, or as root.
+
+Install `ansible-core` on the machine that runs the installer:
+
+<Tabs syncKey="os" param="os">
+  <Tab title="RHEL and AlmaLinux">
+
+```sh
+sudo dnf install ansible-core
+```
+
+Red Hat Enterprise Linux 10 and AlmaLinux 10 have `ansible-core` 2.16 in their AppStream repository.
+
+  </Tab>
+  <Tab title="Debian">
+
+```sh
+sudo apt install ansible-core
+```
+
+Debian doesn't install `sudo` if you set a root password during its setup. Install it as root and add your user to the `sudo` group, then sign in again:
+
+```sh
+apt install sudo
+usermod -aG sudo <user>
+```
+
+Or work as root, and leave out `sudo` in the commands on this site.
+
+  </Tab>
+  <Tab title="Ubuntu">
+
+```sh
+sudo apt install ansible-core
+```
+
+  </Tab>
+</Tabs>
 
 The installer is an Ansible playbook. It installs Podman (unless you [use Docker](#use-docker-instead-of-podman)), creates the `glodrik` OS account with services that start at boot, opens Glodrik's port if firewalld or ufw is active, and starts Glodrik as that account. Dedicate the account to Glodrik.
 
@@ -38,11 +74,30 @@ Jobs that mostly wait for their hosts need little CPU. To run more of them at a 
 
 Rootless Podman is the preferred way to run Glodrik: it's what Glodrik is tested with most, and on systems with SELinux it also separates Glodrik's containers from each other, which rootless Docker doesn't. Choose Docker if your hosts already run it.
 
-Glodrik 0.2.1 and later also run with Docker. On Debian and Ubuntu, the installer installs Docker from their own repositories. On other systems it doesn't: install Docker Engine, the Compose plugin and the rootless extras first, from [Docker's repository](https://docs.docker.com/engine/install/) or your own mirror of it:
+Glodrik 0.2.1 and later also run with Docker.
+
+<Tabs syncKey="os" param="os">
+  <Tab title="RHEL and AlmaLinux">
+
+The installer doesn't install Docker here. Install Docker Engine, the Compose plugin and the rootless extras first, from [Docker's repository](https://docs.docker.com/engine/install/rhel/) or your own mirror of it:
 
 ```sh
+sudo dnf config-manager --add-repo https://download.docker.com/linux/rhel/docker-ce.repo
 sudo dnf install docker-ce docker-compose-plugin docker-ce-rootless-extras
 ```
+
+  </Tab>
+  <Tab title="Debian">
+
+The installer installs Docker from Debian's own repository.
+
+  </Tab>
+  <Tab title="Ubuntu">
+
+The installer installs Docker from Ubuntu's own repository.
+
+  </Tab>
+</Tabs>
 
 Then set the engine in `inventory.yml`, the file you create in the next step:
 
