@@ -28,23 +28,16 @@ Red Hat Enterprise Linux 10 and AlmaLinux 10 have `ansible-core` 2.16 in their A
   <Tab title="Debian">
 
 ```sh
-sudo apt install ansible-core
+sudo apt update
+sudo apt install ansible-core curl
 ```
-
-Debian doesn't install `sudo` if you set a root password during its setup. Install it as root and add your user to the `sudo` group, then sign in again:
-
-```sh
-apt install sudo
-usermod -aG sudo <user>
-```
-
-Or work as root, and leave out `sudo` in the commands on this site.
 
   </Tab>
   <Tab title="Ubuntu">
 
 ```sh
-sudo apt install ansible-core
+sudo apt update
+sudo apt install ansible-core curl
 ```
 
   </Tab>
@@ -117,10 +110,12 @@ To move an existing installation to the other engine, see [Switch between Podman
 
 ## Install and sign in
 
-Download the installer from [GitHub Releases](https://github.com/glodrik-forge/glodrik/releases): `glodrik-installer-<version>.tar.gz` and its `.sha256` file. It has the playbook, the Ansible collections it uses, and `images.txt`, the release's images. In the commands below, set `version` to the release you downloaded.
+The installer of each release is on [GitHub Releases](https://github.com/glodrik-forge/glodrik/releases): `glodrik-installer-<version>.tar.gz` and its `.sha256` file. It has the playbook, the Ansible collections it uses, and `images.txt`, the release's images. The commands below download, check and unpack it; set `version` to the release you want.
 
 ```sh
 version=0.2.1
+url="https://github.com/glodrik-forge/glodrik/releases/download/${version}"
+curl -fLO "${url}/glodrik-installer-${version}.tar.gz" -O "${url}/glodrik-installer-${version}.tar.gz.sha256"
 sha256sum -c "glodrik-installer-${version}.tar.gz.sha256"
 tar -xzf "glodrik-installer-${version}.tar.gz"
 cd "glodrik-installer-${version}"
