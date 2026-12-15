@@ -171,6 +171,19 @@ Run the playbook again afterwards: the worker gets a copy of the certificate, wh
 
 For clients using a private CA, configure the CA in the [CLI](/cli/setup) or [reporting callback](/collection/setup).
 
+## Run behind a load balancer
+
+From version 0.2.2. A load balancer in front of Glodrik (nginx, HAProxy, Traefik, NetScaler, …) holds Glodrik's address and forwards to Glodrik's port over HTTPS. Set `glodrik_url` in the inventory to the address users open.
+
+So that the audit log shows the users' addresses instead of the load balancer's, list the load balancers' addresses or networks in `glodrik_proxy_trusted`. Glodrik then takes the client's address from their `X-Forwarded-For` header, and from nobody else:
+
+```yaml
+glodrik_url: https://glodrik.example.com
+glodrik_proxy_trusted: [192.0.2.10, 192.0.2.11]
+```
+
+If the load balancer passes connections on as TCP with the PROXY protocol instead, so that TLS ends at Glodrik, also set `glodrik_proxy_protocol: true`. Glodrik's port then accepts only connections that start with the PROXY protocol, so browsers can no longer open it directly.
+
 Updating an existing instance? Follow [Back up, restore, and update](/administration/backup-and-upgrade).
 
 Continue with [your first job](/get-started/first-job). If a service fails to start, see [Operate a Glodrik instance](/administration/operate).
