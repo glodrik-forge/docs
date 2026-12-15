@@ -42,9 +42,10 @@ sudo glodrikctl status
 sudo glodrikctl stop
 sudo glodrikctl start
 sudo glodrikctl restart
+sudo glodrikctl stop --all
 ```
 
-A stopped Glodrik starts again when the host boots. On a gateway's machine, `glodrikctl` does the same for the gateway.
+`stop` leaves the HTTPS proxy running: until the next `start`, browsers get a maintenance page that reloads by itself, and API clients get status 503. `stop --all` stops the proxy too. The installer shows the same page while it updates Glodrik. A stopped Glodrik starts again when the host boots. On a gateway's machine, `glodrikctl` does the same for the gateway.
 
 Stopping the worker lets running jobs finish, for at most 5 minutes. Jobs waiting for a free slot run after the next start.
 
@@ -61,7 +62,7 @@ This deletes all of Glodrik's data, including job history and stored credentials
 With Podman:
 
 ```sh
-glodrikctl stop
+glodrikctl stop --all
 systemctl --user disable glodrik-proxy.socket
 rm ~/.config/containers/systemd/glodrik* ~/.config/systemd/user/glodrik-proxy.socket
 systemctl --user daemon-reload
