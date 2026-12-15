@@ -9,7 +9,7 @@ Put the gateway on a Linux host that can reach the target hosts over SSH or, for
 ansible-playbook -i inventory.yml playbook.yml
 ```
 
-The playbook installs Podman there (unless the gateway runs with Docker), creates the `glodrik` account, copies the public key of Glodrik's user CA (never the private key), and starts the gateway on TCP 2222. If firewalld runs, only the Glodrik host may reach that port. Then it registers the gateway in Glodrik under **Topology → Gateways**, owned by the organization `Default`, so inventories can use it right away.
+The playbook installs Podman there (unless the gateway runs with Docker), creates the `glodrik` account, copies the public key of Glodrik's user CA (never the private key), and starts the gateway on TCP 2222. If firewalld or ufw is active, only the Glodrik host may reach that port. Then it registers the gateway in Glodrik under **Topology → Gateways**, owned by the organization `Default`, so inventories can use it right away.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -24,7 +24,7 @@ The playbook installs Podman there (unless the gateway runs with Docker), create
 | `glodrik_gateway_organization` | `Default` | The organization that owns the gateway |
 | `glodrik_gateway_team` | empty: the whole organization | The team that owns the gateway |
 
-Without firewalld, allow inbound TCP 2222 from the Glodrik host only in your own firewall.
+With another firewall, allow inbound TCP 2222 from the Glodrik host only.
 
 ## Register and test it
 
