@@ -24,10 +24,10 @@ socket     glodrik-proxy     listening
 network    glodrik-api       present
 ...
 volume     glodrik-postgres  present
-page       maintenance       off
+           maintenance-mode  off
 ```
 
-The socket is Podman's only. With Docker, the first line is the Docker daemon of the `glodrik` user. The last line says whether the proxy shows the maintenance page (after `glodrikctl stop`, or during an update). The exit status is 3 if something isn't running or is missing, or while the maintenance page is shown, so scripts and monitoring can use it. `sudo glodrikctl start` starts what is stopped; see [Start and stop the services](/administration/operate#start-and-stop-the-services).
+The socket is Podman's only. With Docker, the first line is the Docker daemon of the `glodrik` user. The last line, `maintenance-mode`, is `on` while the proxy shows the maintenance page (after `glodrikctl stop`, or during an update). The exit status is 3 if something isn't running or is missing, or while `maintenance-mode` is `on`, so scripts and monitoring can use it. `sudo glodrikctl start` starts what is stopped; see [Start and stop the services](/administration/operate#start-and-stop-the-services).
 
 ## Read the logs
 
