@@ -9,11 +9,11 @@ See [Architecture](/concepts/architecture) for a diagram of what the installer r
 
 ## Prepare the host
 
-- Use an x86_64 Linux machine with systemd and at least 2 CPUs, 4 GB of RAM and 20 GB of free disk space, plus room for execution environments and for the collections in the [Library](/use/library). See [Choose a size](#choose-a-size) for larger machines. It's tested on AlmaLinux 10 and Red Hat Enterprise Linux 10.
+- Use an x86_64 Linux machine with systemd and at least 2 CPUs, 4 GB of RAM and 20 GB of free disk space, plus room for execution environments and for the collections in the [Library](/use/library). See [Choose a size](#choose-a-size) for larger machines. It's tested on AlmaLinux 10, Red Hat Enterprise Linux 10, Debian 13 and Ubuntu 26.04 LTS.
 - Choose the DNS name or IPv4 address that users will open. Users need to reach TCP 8443 on it.
 - Run the installer from any machine with `ansible-core` 2.17 or newer, or on the host itself. It signs in over SSH as a user who can use sudo, or as root.
 
-The installer is an Ansible playbook. It installs Podman (unless you [use Docker](#use-docker-instead-of-podman)), creates the `glodrik` OS account with services that start at boot, opens port 8443 if firewalld runs, and starts Glodrik as that account. Dedicate the account to Glodrik.
+The installer is an Ansible playbook. It installs Podman (unless you [use Docker](#use-docker-instead-of-podman)), creates the `glodrik` OS account with services that start at boot, opens port 8443 if firewalld or ufw is active, and starts Glodrik as that account. Dedicate the account to Glodrik.
 
 ### Choose a size
 
@@ -35,7 +35,9 @@ Jobs that mostly wait for their hosts need little CPU. To run more of them at a 
 
 ### Use Docker instead of Podman
 
-Glodrik 0.2.1 and later also run with Docker. The installer doesn't install Docker. On the host, install Docker Engine, the Compose plugin and the rootless extras first, from [Docker's repository](https://docs.docker.com/engine/install/) or your own mirror of it:
+Rootless Podman is the preferred way to run Glodrik: it's what Glodrik is tested with most, and on systems with SELinux it also separates Glodrik's containers from each other, which rootless Docker doesn't. Choose Docker if your hosts already run it.
+
+Glodrik 0.2.1 and later also run with Docker. On Debian and Ubuntu, the installer installs Docker from their own repositories. On other systems it doesn't: install Docker Engine, the Compose plugin and the rootless extras first, from [Docker's repository](https://docs.docker.com/engine/install/) or your own mirror of it:
 
 ```sh
 sudo dnf install docker-ce docker-compose-plugin docker-ce-rootless-extras
@@ -47,9 +49,13 @@ Then set the engine in `inventory.yml`, the file you create in the next step:
 glodrik_container_engine: docker
 ```
 
-If something is missing, the playbook stops before it changes anything. Glodrik runs with rootless Docker: the `glodrik` account gets its own Docker daemon, and the system-wide one can stay off. It's tested on AlmaLinux 10 with Docker 29.
+If something is missing, the playbook stops before it changes anything. Glodrik runs with rootless Docker: the `glodrik` account gets its own Docker daemon, and the system-wide one can stay off. Debian's and Ubuntu's packages start it; to turn it off:
 
-With Podman, SELinux also separates Glodrik's containers from each other. With rootless Docker, it doesn't.
+```sh
+sudo systemctl disable --now docker.service docker.socket
+```
+
+It's tested on AlmaLinux 10 and Ubuntu 26.04 LTS with Docker 29, and on Debian 13 with Docker 26. Before Docker 29, the audit log shows the container network's address instead of the users' addresses.
 
 To move an existing installation to the other engine, see [Switch between Podman and Docker](/administration/backup-and-upgrade#switch-between-podman-and-docker).
 
