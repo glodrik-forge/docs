@@ -10,10 +10,11 @@ See [Architecture](/concepts/architecture) for a diagram of what the installer r
 ## Prepare the host
 
 - Use an x86_64 Linux machine with systemd and at least 2 CPUs, 4 GB of RAM and 20 GB of free disk space, plus room for execution environments and for the collections in the [Library](/use/library). See [Choose a size](#choose-a-size) for larger machines. It's tested on AlmaLinux 10, Red Hat Enterprise Linux 10, Debian 13 and Ubuntu 26.04 LTS.
-- Choose the DNS name or IPv4 address that users will open. Users need to reach TCP 8443 on it.
-- Run the installer from any machine with `ansible-core` 2.16 or newer, or on the host itself. It signs in over SSH as a user who can use sudo, or as root.
+- Choose the DNS name or IPv4 address that users will open. Users need to reach Glodrik's port on it: TCP 8443, unless you set another with `glodrik_port`.
+- Run the installer from any machine with `ansible-core` 2.16 or newer, or on the host itself: `sudo apt install ansible-core` on Debian and Ubuntu, `sudo dnf install ansible-core` on AlmaLinux and Red Hat Enterprise Linux. It signs in over SSH as a user who can use sudo, or as root.
+- The commands on this site run as the `glodrik` account through `sudo`. Debian doesn't install `sudo` when you set a root password during its setup: install it with `apt install sudo` as root, or run the commands as root without `sudo`.
 
-The installer is an Ansible playbook. It installs Podman (unless you [use Docker](#use-docker-instead-of-podman)), creates the `glodrik` OS account with services that start at boot, opens port 8443 if firewalld or ufw is active, and starts Glodrik as that account. Dedicate the account to Glodrik.
+The installer is an Ansible playbook. It installs Podman (unless you [use Docker](#use-docker-instead-of-podman)), creates the `glodrik` OS account with services that start at boot, opens Glodrik's port if firewalld or ufw is active, and starts Glodrik as that account. Dedicate the account to Glodrik.
 
 ### Choose a size
 
@@ -64,7 +65,7 @@ To move an existing installation to the other engine, see [Switch between Podman
 Download the installer from [GitHub Releases](https://github.com/glodrik-forge/glodrik/releases): `glodrik-installer-<version>.tar.gz` and its `.sha256` file. It has the playbook, the Ansible collections it uses, and `images.txt`, the release's images. In the commands below, set `version` to the release you downloaded.
 
 ```sh
-version=0.2.0
+version=0.2.1
 sha256sum -c "glodrik-installer-${version}.tar.gz.sha256"
 tar -xzf "glodrik-installer-${version}.tar.gz"
 cd "glodrik-installer-${version}"
@@ -78,12 +79,13 @@ read -rsp "Password for admin: " GLODRIK_ADMIN_PASSWORD && export GLODRIK_ADMIN_
 ansible-playbook -i inventory.yml playbook.yml
 ```
 
-Open the address on port 8443, such as `https://glodrik.example.com:8443`, and sign in.
+Open the address on Glodrik's port, such as `https://glodrik.example.com:8443`, and sign in.
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `glodrik_name` | the inventory name | The address users open, used on the first run only |
 | `glodrik_admin_password` | `GLODRIK_ADMIN_PASSWORD` | The initial `admin` password, used on the first run only |
+| `glodrik_port` | `8443` | Glodrik's HTTPS port |
 | `glodrik_container_engine` | `podman` | `podman` or `docker` |
 | `glodrik_user` | `glodrik` | The OS account that runs Glodrik |
 | `glodrik_pull` | `true` | Set `false` to use the images already on the host |
