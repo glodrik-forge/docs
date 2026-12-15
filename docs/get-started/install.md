@@ -100,6 +100,7 @@ If you have a registry such as Quay, Harbor, Satellite or Zot, mirror these repo
 | `ghcr.io/glodrik-forge/glodrik-broker` | `<version>` | Glodrik's worker |
 | `ghcr.io/glodrik-forge/glodrik-management-ee` | `<version>` | Glodrik's worker |
 | `ghcr.io/glodrik-forge/glodrik-gateway` | `<version>` | Gateways |
+| `ghcr.io/glodrik-forge/glodrik-debug` | `<version>` | `glodrikctl debug` on Glodrik's and the gateways' hosts, from 0.2.1 |
 | `quay.io/hummingbird/postgresql` | `19` | Glodrik |
 | `quay.io/hummingbird/valkey` | `9` | Glodrik |
 | `quay.io/hummingbird/nginx` | `1` | Glodrik |

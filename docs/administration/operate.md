@@ -13,22 +13,7 @@ Use **Organization** for organization-level defaults, such as machine and Vault 
 
 Use the [architecture diagram](/concepts/architecture) to identify which services handle the step that is failing.
 
-Run service commands as the `glodrik` OS user. After switching accounts with `sudo -iu glodrik`, with Podman:
-
-```sh
-export XDG_RUNTIME_DIR=/run/user/$(id -u)
-systemctl --user status 'glodrik-*'
-podman logs --tail 100 glodrik-api
-podman logs --tail 100 glodrik-worker
-```
-
-With Docker:
-
-```sh
-cd ~/.config/glodrik
-docker compose ps
-docker compose logs --tail 100 api worker
-```
+`sudo glodrikctl status` shows whether each container runs. [Troubleshoot an instance](/administration/troubleshooting) has the logs, a shell beside a container, and what to check for common problems.
 
 Open **Topology** to inspect services, workers, brokers, and gateways. If jobs wait for capacity, check that a worker is online and review its running jobs. If environment startup fails, check whether the worker can pull the image and whether it has space to run it.
 
@@ -50,23 +35,16 @@ A worker that copies projects has self-healing among its settings too.
 
 ## Start and stop the services
 
-With Podman:
+From version 0.2.1, `glodrikctl` starts and stops all of Glodrik's containers, with Podman or Docker. Run it as root or as the `glodrik` user:
 
-| What | Command |
-| --- | --- |
-| State | `systemctl --user status 'glodrik-*'` |
-| Logs | `podman logs glodrik-api` (or `-worker`, `-frontend`, `-proxy`, `-postgres`, `-valkey`) |
-| Stop | `systemctl --user stop glodrik-worker glodrik-proxy.socket glodrik-proxy glodrik-frontend glodrik-api glodrik-postgres glodrik-valkey` |
-| Start | `systemctl --user start glodrik-worker glodrik-proxy` |
+```sh
+sudo glodrikctl status
+sudo glodrikctl stop
+sudo glodrikctl start
+sudo glodrikctl restart
+```
 
-With Docker, in `~/.config/glodrik`:
-
-| What | Command |
-| --- | --- |
-| State | `docker compose ps` |
-| Logs | `docker compose logs api` (or `worker`, `frontend`, `proxy`, `postgres`, `valkey`) |
-| Stop | `docker compose stop` |
-| Start | `docker compose start` |
+A stopped Glodrik starts again when the host boots. On a gateway's machine, `glodrikctl` does the same for the gateway.
 
 Stopping the worker lets running jobs finish, for at most 5 minutes. Jobs waiting for a free slot run after the next start.
 
@@ -83,14 +61,14 @@ This deletes all of Glodrik's data, including job history and stored credentials
 With Podman:
 
 ```sh
-systemctl --user stop glodrik-worker glodrik-proxy.socket glodrik-proxy glodrik-frontend glodrik-api glodrik-postgres glodrik-valkey
+glodrikctl stop
 systemctl --user disable glodrik-proxy.socket
 rm ~/.config/containers/systemd/glodrik* ~/.config/systemd/user/glodrik-proxy.socket
 systemctl --user daemon-reload
 podman volume rm glodrik-postgres glodrik-valkey glodrik-library glodrik-worker
 podman network rm glodrik-web glodrik-api glodrik-db glodrik-valkey glodrik-egress
 podman secret rm $(podman secret ls -q --filter name=glodrik-)
-rm -rf ~/.config/glodrik ~/.local/share/glodrik
+rm -rf ~/.config/glodrik ~/.local/share/glodrik ~/.config/glodrikctl.conf
 ```
 
 With Docker:
@@ -99,4 +77,7 @@ With Docker:
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 docker compose -f ~/.config/glodrik/compose.yml down -v
 rootlesskit rm -rf ~/.config/glodrik
+rm ~/.config/glodrikctl.conf
 ```
+
+Then, as root: `rm /usr/bin/glodrikctl`.

@@ -6,6 +6,7 @@ sidebar:
 ---
 
 - [Operate a Glodrik instance](/administration/operate) for services, workers, settings, and audit history.
+- [Troubleshoot an instance](/administration/troubleshooting) with the services' state, their logs, and a shell beside a container.
 - [Back up, restore, and update](/administration/backup-and-upgrade) before changing an installation.
 - [Configure single sign-on](/administration/single-sign-on) to connect an OpenID Connect provider.
 - [Set up a gateway](/administration/gateways) for hosts in a separate network.
