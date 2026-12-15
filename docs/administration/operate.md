@@ -13,7 +13,7 @@ Use **Organization** for organization-level defaults, such as machine and Vault 
 
 Use the [architecture diagram](/concepts/architecture) to identify which services handle the step that is failing.
 
-`sudo glodrikctl status` shows whether each container runs. [Troubleshoot an instance](/administration/troubleshooting) has the logs, a shell beside a container, and what to check for common problems.
+`glodrikctl status`, run as root or as the `glodrik` user, shows whether each container runs. [Troubleshoot an instance](/administration/troubleshooting) has the logs, a shell beside a container, and what to check for common problems.
 
 Open **Topology** to inspect services, workers, brokers, and gateways. If jobs wait for capacity, check that a worker is online and review its running jobs. If environment startup fails, check whether the worker can pull the image and whether it has space to run it.
 
@@ -38,11 +38,11 @@ A worker that copies projects has self-healing among its settings too.
 From version 0.2.1, `glodrikctl` starts and stops all of Glodrik's containers, with Podman or Docker. Run it as root or as the `glodrik` user:
 
 ```sh
-sudo glodrikctl status
-sudo glodrikctl stop
-sudo glodrikctl start
-sudo glodrikctl restart
-sudo glodrikctl stop --all
+glodrikctl status
+glodrikctl stop
+glodrikctl start
+glodrikctl restart
+glodrikctl stop --all
 ```
 
 `stop` leaves the HTTPS proxy running: until the next `start`, browsers get a maintenance page that reloads by itself, and API clients get status 503. `stop --all` stops the proxy too. The installer shows the same page while it updates Glodrik. A stopped Glodrik starts again when the host boots. On a gateway's machine, `glodrikctl` does the same for the gateway.

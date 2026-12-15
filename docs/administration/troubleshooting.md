@@ -8,7 +8,7 @@ From version 0.2.1, `glodrikctl` shows the state of all of Glodrik's containers 
 ## Check the services
 
 ```sh
-sudo glodrikctl status
+glodrikctl status
 ```
 
 It shows one line per container, socket, network and volume:
@@ -27,7 +27,7 @@ volume     glodrik-postgres  present
            maintenance-mode  off
 ```
 
-The socket is Podman's only. With Docker, the first line is the Docker daemon of the `glodrik` user. The last line, `maintenance-mode`, is `on` while the proxy shows the maintenance page (after `glodrikctl stop`, or during an update). The exit status is 3 if something isn't running or is missing, or while `maintenance-mode` is `on`, so scripts and monitoring can use it. `sudo glodrikctl start` starts what is stopped; see [Start and stop the services](/administration/operate#start-and-stop-the-services).
+The socket is Podman's only. With Docker, the first line is the Docker daemon of the `glodrik` user. The last line, `maintenance-mode`, is `on` while the proxy shows the maintenance page (after `glodrikctl stop`, or during an update). The exit status is 3 if something isn't running or is missing, or while `maintenance-mode` is `on`, so scripts and monitoring can use it. `glodrikctl start` starts what is stopped; see [Start and stop the services](/administration/operate#start-and-stop-the-services).
 
 ## Read the logs
 
@@ -45,7 +45,7 @@ The other containers are `glodrik-frontend`, `glodrik-proxy`, `glodrik-postgres`
 Glodrik's images are minimal: they have no shell, `ps` or network tools. `glodrikctl debug` starts a troubleshooting container beside one of them, in its process and network namespaces:
 
 ```sh
-sudo glodrikctl debug glodrik-api
+glodrikctl debug glodrik-api
 ```
 
 The shell starts in the container's files (`/proc/1/root`). `ps` and `top` show its processes, `ss` and `ip` its network. `exit` removes the troubleshooting container again. It has `curl`, `dig`, `ping`, `nc`, `traceroute`, `tcpdump`, `strace`, `lsof`, `psql` and `valkey-cli` too.
@@ -53,9 +53,9 @@ The shell starts in the container's files (`/proc/1/root`). `ps` and `top` show 
 Give a command to run just that:
 
 ```sh
-sudo glodrikctl debug glodrik-proxy ss -tln                                   # is nginx listening?
-sudo glodrikctl debug glodrik-frontend curl -s http://glodrik-api:8000/api/health
-sudo glodrikctl debug glodrik-worker nc -zv -w3 host.example.com 22           # does the worker reach a host?
+glodrikctl debug glodrik-proxy ss -tln                                   # is nginx listening?
+glodrikctl debug glodrik-frontend curl -s http://glodrik-api:8000/api/health
+glodrikctl debug glodrik-worker nc -zv -w3 host.example.com 22           # does the worker reach a host?
 ```
 
 The troubleshooting image is `ghcr.io/glodrik-forge/glodrik-debug`. The installer downloads it with the others; without internet access, [mirror it](/get-started/install#use-your-own-registry) too.
@@ -72,7 +72,7 @@ The containers of running jobs are inside the worker: `podman exec glodrik-worke
 
 ### The web page doesn't open
 
-Run `sudo glodrikctl status`. The proxy and, with Podman, its socket must be up. `sudo glodrikctl debug glodrik-proxy ss -tln` shows whether it listens on Glodrik's port (8443 unless you set `glodrik_port`). If it does, check the firewall between you and the host. An error page from the proxy points to the frontend or the API: check that they run and read their logs.
+Run `glodrikctl status`. The proxy and, with Podman, its socket must be up. `glodrikctl debug glodrik-proxy ss -tln` shows whether it listens on Glodrik's port (8443 unless you set `glodrik_port`). If it does, check the firewall between you and the host. An error page from the proxy points to the frontend or the API: check that they run and read their logs.
 
 ### A job stays pending
 
@@ -82,7 +82,7 @@ If no worker can take it, open **Topology** and check that a worker is online an
 
 ### A job fails before its output starts
 
-The job's error says why, such as a message of Podman when the execution environment can't be pulled. Check the image's name and the registry credential of the [execution environment](/use/environments), and that the worker reaches the registry: `sudo glodrikctl debug glodrik-worker curl -sI https://registry.example.com/v2/`.
+The job's error says why, such as a message of Podman when the execution environment can't be pulled. Check the image's name and the registry credential of the [execution environment](/use/environments), and that the worker reaches the registry: `glodrikctl debug glodrik-worker curl -sI https://registry.example.com/v2/`.
 
 ### Hosts are unreachable
 
