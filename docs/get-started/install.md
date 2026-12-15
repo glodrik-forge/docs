@@ -11,7 +11,7 @@ See [Architecture](/concepts/architecture) for a diagram of what the installer r
 
 - Use an x86_64 Linux machine with systemd and at least 2 CPUs, 4 GB of RAM and 20 GB of free disk space, plus room for execution environments and for the collections in the [Library](/use/library). See [Choose a size](#choose-a-size) for larger machines. It's tested on AlmaLinux 10, Red Hat Enterprise Linux 10, Debian 13 and Ubuntu 26.04 LTS.
 - Choose the DNS name or IPv4 address that users will open. Users need to reach TCP 8443 on it.
-- Run the installer from any machine with `ansible-core` 2.17 or newer, or on the host itself. It signs in over SSH as a user who can use sudo, or as root.
+- Run the installer from any machine with `ansible-core` 2.16 or newer, or on the host itself. It signs in over SSH as a user who can use sudo, or as root.
 
 The installer is an Ansible playbook. It installs Podman (unless you [use Docker](#use-docker-instead-of-podman)), creates the `glodrik` OS account with services that start at boot, opens port 8443 if firewalld or ufw is active, and starts Glodrik as that account. Dedicate the account to Glodrik.
 
