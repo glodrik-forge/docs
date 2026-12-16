@@ -130,7 +130,9 @@ Instead of a volume, the Library's collections can go to an S3-compatible bucket
 
 ### Run for high availability
 
-Run two or more of each, and use an external PostgreSQL, such as CloudNativePG, and an external Valkey with Sentinel. The chart's own are single instances.
+Run two or more of each, and use an external PostgreSQL with failover, such as CloudNativePG. The chart's own PostgreSQL is a single instance.
+
+Valkey is a single instance: the chart's own, which Kubernetes starts again if it fails, or an external one at one address.
 
 | Value | Meaning |
 |---|---|
