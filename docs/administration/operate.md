@@ -15,7 +15,7 @@ Use the [architecture diagram](/concepts/architecture) to identify which service
 
 `glodrikctl status`, run as root or as the `glodrik` user, shows whether each container runs. [Troubleshoot an instance](/administration/troubleshooting) has the logs, a shell beside a container, and what to check for common problems.
 
-Open **Topology** to inspect services, workers, brokers, and gateways. If jobs wait for capacity, check that a worker is online and review its running jobs. If environment startup fails, check whether the worker can pull the image and whether it has space to run it.
+Open **Topology** to inspect services, workers, brokers, and gateways. If jobs wait for capacity, check that a worker is online and review its running jobs. A worker of another version than Glodrik's shows **other version** and gets no jobs until it's updated, so update Glodrik and all its workers together. If environment startup fails, check whether the worker can pull the image and whether it has space to run it.
 
 ## Set how many jobs run at a time
 

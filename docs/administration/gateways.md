@@ -47,6 +47,18 @@ Hover over the state to see each worker's result, for example `connection refuse
 
 A job doesn't start if its worker can't reach a gateway the job's hosts use. It ends with an error that names the gateway.
 
+## Use a gateway group
+
+A gateway group lets several gateways share the same hosts. If one gateway is down, jobs use another, and jobs are spread across the gateways.
+
+1. Set up each gateway as above. They must reach the same target hosts.
+2. In **Topology → Gateways**, choose **New gateway**, set **Type** to **Gateway group**, and add the gateways under **Members**.
+3. Choose the group wherever you'd choose a gateway: on a host, a group, an inventory, or as **Reached through** of another gateway.
+
+When a job starts, it gets one member of each gateway group it uses. Glodrik picks a member that the job's worker reached at its latest check. Of those, it picks the member with the fewest running jobs. A member that no worker has checked yet, or one reached through another gateway, counts as reachable. The job keeps its member until it ends. If that member goes down during the run, the job doesn't switch to another one: launch it again. If no member is reachable, the job doesn't start, and its error lists each member and why it couldn't be used.
+
+The group's state shows how many members are reachable: **reachable** when all are, **unreachable from some** when some are down, **unreachable** when none can be used. Hover over the state to see each member's. A gateway can't be deleted while it's in a group. Remove it from the group first.
+
 For your monitoring system, the workers send the checks as OpenTelemetry metrics, labelled with the gateway's ID:
 
 - `glodrik.gateway.up`: 1 if the worker's latest check reached the gateway, 0 if not.

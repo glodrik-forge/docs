@@ -1,0 +1,246 @@
+---
+title: Install on Kubernetes or OpenShift
+description: Run Glodrik on a Kubernetes or OpenShift cluster with its Helm chart, with each job in a pod of its own.
+---
+
+From version 0.2.2. Glodrik's Helm chart installs it on Kubernetes and OpenShift. Each job, sync and inspection runs in a pod of its own, which the worker starts and removes.
+
+The chart uses two namespaces:
+
+- **Glodrik's namespace**: the proxy, the web UI, the API, PostgreSQL and Valkey.
+- **The jobs' namespace**: the workers and their jobs' pods. The workers may handle pods there and nothing else, so a job can't reach Glodrik's own pods through the Kubernetes API.
+
+Users reach Glodrik through a Route on OpenShift or an Ingress elsewhere, which ends TLS. Network policies let each part reach only the parts it needs.
+
+## Prepare the cluster
+
+- Helm 3.8 or later.
+- A default storage class, or the classes you set for the volumes: PostgreSQL 10 GB, Valkey 2 GB, the [Library](/use/library) 20 GB and each worker 20 GB for its project clones. The Library's volume needs `ReadWriteMany` if more than one API runs, or [a bucket](#keep-the-library-in-a-bucket).
+- Nodes that can pull from `ghcr.io` and `quay.io`, or [your own registry](#install-without-internet-access), and from your execution environments' registries.
+
+<Tabs syncKey="platform" param="platform">
+  <Tab title="Kubernetes">
+
+Use `kubectl`, signed in as someone who can create namespaces. The cluster needs an Ingress controller that keeps connections open for 10 minutes, for the jobs' live output.
+
+  </Tab>
+  <Tab title="OpenShift">
+
+Use `oc`, signed in as someone who can create projects. The cluster's router serves Glodrik through a Route; the chart sets its timeout to 10 minutes, for the jobs' live output.
+
+  </Tab>
+</Tabs>
+
+## Install and sign in
+
+Create both namespaces and install the chart. Set `url` to the address users open:
+
+<Tabs syncKey="platform" param="platform">
+  <Tab title="Kubernetes">
+
+```sh
+kubectl create namespace glodrik
+kubectl create namespace glodrik-jobs
+helm install glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --set url=https://glodrik.example.com
+```
+
+The pods run as user 65532 (`uid`).
+
+  </Tab>
+  <Tab title="OpenShift">
+
+```sh
+oc new-project glodrik
+oc new-project glodrik-jobs
+helm install glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --set url=https://glodrik.example.com
+```
+
+The chart detects OpenShift and lets it choose the pods' users (`restricted-v2`).
+
+  </Tab>
+</Tabs>
+
+Helm installs the newest release; `--version 0.2.2` picks a release. The chart's versions are Glodrik's.
+
+The first admin is `admin`, with a generated password:
+
+<Tabs syncKey="platform" param="platform">
+  <Tab title="Kubernetes">
+
+```sh
+kubectl -n glodrik get secret glodrik -o jsonpath='{.data.admin-password}' | base64 -d
+```
+
+  </Tab>
+  <Tab title="OpenShift">
+
+```sh
+oc -n glodrik get secret glodrik -o jsonpath='{.data.admin-password}' | base64 -d
+```
+
+  </Tab>
+</Tabs>
+
+Open the address and sign in.
+
+Install and update with `helm` itself. At installation, the chart generates Glodrik's passwords, keys and SSH CA, and updates keep them by reading them from the cluster. Tools that render the chart without reading the cluster, such as Argo CD, would generate new ones each time.
+
+## Configure
+
+Put your settings in a file and pass it with `-f values.yaml` to `helm install` and `helm upgrade`:
+
+```yaml
+url: https://glodrik.example.com
+proxy:
+  trustedProxies: [10.128.0.0/14]
+worker:
+  replicas: 2
+```
+
+| Value | Default | Meaning |
+|---|---|---|
+| `url` | | The address users open. The Route or Ingress serves its host |
+| `jobsNamespace` | `<namespace>-jobs` | The jobs' namespace. It must exist |
+| `api.replicas`, `frontend.replicas`, `proxy.replicas`, `worker.replicas` | `1` | How many of each run |
+| `api.resources` (and the others) | | The pods' requests and limits |
+| `proxy.trustedProxies` | | The routers' or load balancers' addresses (CIDR). Their `X-Forwarded-For` header names the users' addresses for the audit log; without them, the log shows the router's address |
+| `worker.jobs` | `all` | Which jobs the workers take: `all`, `syncs` or `playbooks` |
+| `worker.projects.size`, `.storageClass` | `20Gi` | Each worker's volume for the project clones. Its jobs' pods run on the worker's node and mount it |
+| `worker.trustedCA` | | The certificate of `url`, or its CA, as PEM, if it's not publicly trusted. Syncs and test runs need it to install from the Library |
+| `library.size`, `.accessMode`, `.storageClass` | `20Gi`, `ReadWriteOnce` | The Library's volume |
+| `admin.username`, `admin.password` | `admin`, generated | The first admin, created once at installation |
+| `expose.type` | `route` on OpenShift, else `ingress` | `route`, `ingress`, or `none` to expose the Service `glodrik-proxy` (HTTP, port 8080) yourself |
+| `expose.ingress.className`, `.annotations`, `.tlsSecret` | | The Ingress. Without a TLS Secret, the controller's default certificate |
+| `expose.route.annotations` | a timeout of 10 minutes | The Route's annotations |
+| `networkPolicies` | `true` | The network policies |
+
+On OpenShift, the Route uses the router's default certificate. If it's signed by the cluster's own CA, give the workers that CA in `worker.trustedCA`.
+
+### Keep the Library in a bucket
+
+Instead of a volume, the Library's collections can go to an S3-compatible bucket, such as AWS S3, Ceph or OpenShift Data Foundation. Several APIs share it without a `ReadWriteMany` volume:
+
+| Value | Meaning |
+|---|---|
+| `library.s3.bucket` | The bucket |
+| `library.s3.endpoint` | The S3 server's address, such as `https://s3.example.com`. Without it, AWS S3 |
+| `library.s3.region`, `.prefix` | The bucket's region, and a prefix for the names in it |
+| `library.s3.existingSecret` | A Secret with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, such as an ObjectBucketClaim's. Without one, the pod's own identity, such as an AWS role for its service account |
+| `library.s3.ca` | The S3 server's CA as PEM, if it's not publicly trusted |
+
+### Run for high availability
+
+Run two or more of each, and use an external PostgreSQL with failover, such as CloudNativePG. The chart's own PostgreSQL is a single instance.
+
+Valkey is a single instance: the chart's own, which Kubernetes starts again if it fails, or an external one at one address.
+
+| Value | Meaning |
+|---|---|
+| `postgresql.enabled`, `.existingSecret` | `false`, and a Secret in Glodrik's namespace with the key `database-url`: `postgresql+psycopg://user:password@host:5432/glodrik?sslmode=verify-full` |
+| `valkey.enabled`, `.existingSecret` | `false`, and a Secret with the key `valkey-url` (`rediss://...`), in both namespaces |
+
+Keep the Library in a bucket or on a `ReadWriteMany` volume.
+
+## Install without internet access
+
+Mirror the images listed under [Use your own registry](/get-started/install#use-your-own-registry), except the gateway and troubleshooting images, then set where they are:
+
+```yaml
+images:
+  registry: registry.example.com/glodrik-forge
+  postgresql: registry.example.com/hummingbird/postgresql:19
+  valkey: registry.example.com/hummingbird/valkey:9
+```
+
+The chart is an OCI artifact: copy it into your registry too, for example with `helm pull` and `helm push`.
+
+## Connect gateways
+
+[Gateways](/administration/gateways) run outside the cluster and trust Glodrik's SSH CA. Its public key, for the gateways' `user_ca.pub`:
+
+<Tabs syncKey="platform" param="platform">
+  <Tab title="Kubernetes">
+
+```sh
+kubectl -n glodrik exec deploy/glodrik-api -- python3.15 -m glodrik_api ca-public-key
+```
+
+  </Tab>
+  <Tab title="OpenShift">
+
+```sh
+oc -n glodrik exec deploy/glodrik-api -- python3.15 -m glodrik_api ca-public-key
+```
+
+  </Tab>
+</Tabs>
+
+## Back up
+
+Back up the database, the Secret `glodrik` and the Library together. The Secret holds the key that decrypts stored credentials and the SSH CA:
+
+<Tabs syncKey="platform" param="platform">
+  <Tab title="Kubernetes">
+
+```sh
+umask 077
+kubectl -n glodrik exec glodrik-postgres-0 -- pg_dump -U glodrik -Fc glodrik > glodrik.dump
+kubectl -n glodrik get secret glodrik -o yaml > glodrik-secret.yaml
+```
+
+  </Tab>
+  <Tab title="OpenShift">
+
+```sh
+umask 077
+oc -n glodrik exec glodrik-postgres-0 -- pg_dump -U glodrik -Fc glodrik > glodrik.dump
+oc -n glodrik get secret glodrik -o yaml > glodrik-secret.yaml
+```
+
+  </Tab>
+</Tabs>
+
+With an external PostgreSQL, back it up with its own tools. Back up the Library's volume `glodrik-library` with your storage's snapshots or backup tool, or the bucket.
+
+## Update
+
+Read the [release notes](/release-notes) and back up first. Then upgrade with the new release's chart and your settings:
+
+```sh
+helm upgrade glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --version <version> -f values.yaml
+```
+
+The first API to start brings the database up to date; the others wait for it. Workers get jobs only from an API of their own version: running jobs finish on the old workers, and new jobs wait for an updated one.
+
+### Show the maintenance page
+
+The proxy shows the maintenance page while the ConfigMap `glodrik-maintenance` has the key `maintenance`. It takes up to a minute to show or go away:
+
+<Tabs syncKey="platform" param="platform">
+  <Tab title="Kubernetes">
+
+```sh
+kubectl -n glodrik create configmap glodrik-maintenance --from-literal=maintenance=on
+kubectl -n glodrik delete configmap glodrik-maintenance
+```
+
+  </Tab>
+  <Tab title="OpenShift">
+
+```sh
+oc -n glodrik create configmap glodrik-maintenance --from-literal=maintenance=on
+oc -n glodrik delete configmap glodrik-maintenance
+```
+
+  </Tab>
+</Tabs>
+
+## Remove
+
+```sh
+helm uninstall glodrik -n glodrik
+```
+
+The Secret `glodrik` and the volumes stay: the Library's, PostgreSQL's, Valkey's and the workers'. Delete them, and the namespaces, once you no longer need the data.
+
+Continue with [your first job](/get-started/first-job).
