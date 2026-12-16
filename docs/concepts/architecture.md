@@ -3,7 +3,7 @@ title: Architecture
 description: See which services accept requests, dispatch work, and run Ansible on a single host.
 ---
 
-The [installer](/get-started/install) runs the services below on one Linux host. The hosts in your inventories can be on other networks.
+The [installer](/get-started/install) runs the services below on one Linux host. The hosts in your inventories can be on other networks. On [Kubernetes or OpenShift](/get-started/install-kubernetes), from version 0.2.2, Glodrik's Helm chart runs them as pods, and each job in a pod of its own.
 
 ![Single-host Glodrik architecture. Browsers and CLI clients connect over HTTPS through the proxy and frontend to the API. The API uses PostgreSQL and exchanges jobs and events with the worker through Valkey. For each job, the worker starts an execution environment and, when the job connects to hosts, a connection broker. The broker holds the machine credentials and connects to the inventory hosts, directly or through a gateway.](/media/diagrams/single-host-architecture.svg)
 

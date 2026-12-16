@@ -3,7 +3,7 @@ title: Back up, restore, and update
 description: Preserve the database and encryption key when moving or updating an installation.
 ---
 
-Run the commands on the host as the `glodrik` OS user, and the playbook as in [Install Glodrik](/get-started/install). Set `XDG_RUNTIME_DIR=/run/user/$(id -u)` after switching to that account if its user systemd session is unavailable.
+Run the commands on the host as the `glodrik` OS user, and the playbook as in [Install with Podman or Docker](/get-started/install). Set `XDG_RUNTIME_DIR=/run/user/$(id -u)` after switching to that account if its user systemd session is unavailable.
 
 ## Back up
 
@@ -91,7 +91,7 @@ A backup restores with either engine, so an installation moves from one to the o
 
 Read the [release notes](/release-notes) and [back up](#back-up) before updating. For Glodrik 0.1.0 to 0.2.0, follow the [PostgreSQL upgrade](#upgrade-from-glodrik-010-to-020) below.
 
-For releases that keep the same PostgreSQL major version, download and unpack the new installer as in [Install Glodrik](/get-started/install). Copy your existing `inventory.yml` into the new installer directory and run:
+For releases that keep the same PostgreSQL major version, download and unpack the new installer as in [Install with Podman or Docker](/get-started/install). Copy your existing `inventory.yml` into the new installer directory and run:
 
 ```sh
 ansible-playbook -i inventory.yml playbook.yml
