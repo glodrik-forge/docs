@@ -1,13 +1,15 @@
 ---
 title: Back up, restore, and update
-description: Preserve the database and encryption key when moving or updating a Podman installation.
+description: Preserve the database and encryption key when moving or updating an installation.
 ---
 
-Run the commands on the host as the `glodrik` OS user, and the playbook as in [Install with Podman](/get-started/install). Set `XDG_RUNTIME_DIR=/run/user/$(id -u)` after switching to that account if its user systemd session is unavailable.
+Run the commands on the host as the `glodrik` OS user, and the playbook as in [Install Glodrik](/get-started/install). Set `XDG_RUNTIME_DIR=/run/user/$(id -u)` after switching to that account if its user systemd session is unavailable.
 
 ## Back up
 
-Back up PostgreSQL, the Library's volume, the Glodrik configuration directory and the installation's Podman secrets together. The secret `glodrik-secret-key` holds the key needed to decrypt stored credentials; the volume `glodrik-library` holds the Library's collection tarballs, which the database refers to. Store the files somewhere protected and keep the restore procedure with them.
+Back up PostgreSQL, the Library's volume, the Glodrik configuration directory and the installation's secrets together. The secret `glodrik-secret-key` holds the key needed to decrypt stored credentials; the volume `glodrik-library` holds the Library's collection tarballs, which the database refers to. Store the files somewhere protected and keep the restore procedure with them.
+
+With Podman:
 
 ```sh
 umask 077
@@ -22,6 +24,20 @@ for s in POSTGRES_PASSWORD=glodrik-postgres-password VALKEY_PASSWORD=glodrik-val
 done > glodrik-secrets.env
 ```
 
+With Docker:
+
+```sh
+umask 077
+docker exec glodrik-postgres pg_dump -U glodrik -Fc glodrik > glodrik.dump
+tar -C ~/.config --exclude=glodrik/secrets --exclude=glodrik/user_ca --exclude=glodrik/compose.yml \
+  -czf glodrik-config.tar.gz glodrik
+docker cp -q glodrik-api:/var/lib/glodrik/library/. - > glodrik-library.tar
+for s in POSTGRES_PASSWORD=glodrik-postgres-password VALKEY_PASSWORD=glodrik-valkey-password \
+  GLODRIK_WORKER_TOKEN=glodrik-worker-token GLODRIK_SECRET_KEY=glodrik-secret-key; do
+  echo "${s%%=*}=$(rootlesskit cat ~/.config/glodrik/secrets/"${s#*=}")"
+done > glodrik-secrets.env
+```
+
 ## Restore
 
 Restore on a new host or during a maintenance window. Replacing the destination database destroys its current contents. Verify the destination and keep a separate backup before doing so.
@@ -31,12 +47,12 @@ Restore on a new host or during a maintenance window. Replacing the destination 
 
    ```sh
    mkdir -p ~/.config
-   tar -C ~/.config -xzf glodrik-config.tar.gz
+   tar -C ~/.config -xpzf glodrik-config.tar.gz
    install -m 600 glodrik-secrets.env ~/.config/glodrik/secrets.env
    ```
 
-3. Run the playbook with the new host in the inventory. It stores the secrets from `secrets.env` as Podman secrets and removes the file.
-4. As `glodrik`, replace the new database with the dump:
+3. Run the playbook with the new host in the inventory. It takes over the secrets from `secrets.env` and removes the file.
+4. As `glodrik`, replace the new database with the dump. With Podman:
 
    ```sh
    systemctl --user stop glodrik-worker glodrik-proxy.socket glodrik-proxy glodrik-frontend glodrik-api
@@ -48,19 +64,40 @@ Restore on a new host or during a maintenance window. Replacing the destination 
    fi
    ```
 
-5. Run the playbook again. It updates the database if the dump is from an older version and starts the services. Check sign-in, project and inventory visibility, and a test job that uses a restored credential.
+   With Docker:
+
+   ```sh
+   docker stop glodrik-worker glodrik-proxy glodrik-frontend glodrik-api
+   docker exec glodrik-postgres dropdb -U glodrik glodrik
+   docker exec glodrik-postgres createdb -U glodrik glodrik
+   docker exec -i glodrik-postgres pg_restore -U glodrik -d glodrik < glodrik.dump
+   docker cp - glodrik-api:/var/lib/glodrik/library < glodrik-library.tar
+   rootlesskit chown -R 65532:65532 ~/.local/share/docker/volumes/glodrik-library/_data
+   ```
+
+5. Run the playbook again. It updates the database if the dump is from an older version and starts the services.
+6. Sync the projects: the workers' copies aren't in the backup. Check sign-in, project and inventory visibility, and a test job that uses a restored credential.
+
+## Switch between Podman and Docker
+
+A backup restores with either engine, so an installation moves from one to the other this way. The installer refuses to change the engine of an existing installation. Plan a maintenance window:
+
+1. [Back up](#back-up) and copy the files off the host.
+2. [Remove the installation](/administration/operate#remove-an-installation) with the commands of its current engine.
+3. Set `glodrik_container_engine` in `inventory.yml`. For Docker, [install it](/get-started/install#use-docker-instead-of-podman) first.
+4. [Restore](#restore) on the same host, from step 2 on, with the commands of the new engine.
 
 ## Update
 
 Read the [release notes](/release-notes) and [back up](#back-up) before updating. For Glodrik 0.1.0 to 0.2.0, follow the [PostgreSQL upgrade](#upgrade-from-glodrik-010-to-020) below.
 
-For releases that keep the same PostgreSQL major version, download and unpack the new installer as in [Install with Podman](/get-started/install). Copy your existing `inventory.yml` into the new installer directory and run:
+For releases that keep the same PostgreSQL major version, download and unpack the new installer as in [Install Glodrik](/get-started/install). Copy your existing `inventory.yml` into the new installer directory and run:
 
 ```sh
 ansible-playbook -i inventory.yml playbook.yml
 ```
 
-The playbook pulls the release's images (mirror them first without internet access) and regenerates the deployment configuration, preserving `ca` and `tls`. It restarts Glodrik only if an image, a setting, or the database version changed; a running job finishes first. Gateways in the inventory are updated too. An installer older than the installed Glodrik stops before it changes anything, as the database can't go back. Record any local service-file customizations before updating. Check the [release notes](/release-notes), then verify the instance with [service status and logs](/administration/operate).
+The playbook pulls the release's images ([mirror or import them](/get-started/install#install-without-internet-access) first without internet access) and regenerates the deployment configuration, preserving `ca` and `tls`. It restarts Glodrik only if an image, a setting, or the database version changed; a running job finishes first. From 0.2.1, a maintenance page is shown meanwhile. Gateways in the inventory are updated too. An installer older than the installed Glodrik stops before it changes anything, as the database can't go back. Record any local service-file customizations before updating. Check the [release notes](/release-notes), then verify the instance with [service status and logs](/administration/operate).
 
 ### Upgrade from Glodrik 0.1.0 to 0.2.0
 

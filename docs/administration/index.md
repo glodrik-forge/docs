@@ -6,10 +6,11 @@ sidebar:
 ---
 
 - [Operate a Glodrik instance](/administration/operate) for services, workers, settings, and audit history.
+- [Troubleshoot an instance](/administration/troubleshooting) with the services' state, their logs, and a shell beside a container.
 - [Back up, restore, and update](/administration/backup-and-upgrade) before changing an installation.
 - [Configure single sign-on](/administration/single-sign-on) to connect an OpenID Connect provider.
 - [Set up a gateway](/administration/gateways) for hosts in a separate network.
 - [Configure notification destinations](/administration/notification-destinations) for email, Slack, and Microsoft Teams.
 - [Environment variables](/administration/environment-variables) for settings made in the service's environment.
 
-See [Organizations and access](/concepts/access) to give teams and groups access to automation. See [Install with Podman](/get-started/install) to set up a new instance.
+See [Organizations and access](/concepts/access) to give teams and groups access to automation. See [Install Glodrik](/get-started/install) to set up a new instance.

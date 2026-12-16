@@ -5,7 +5,9 @@ description: The API service's settings that can be set in its environment, and 
 
 Most settings are also on the **Settings** page. A value set in the API service's environment wins and locks its field there. The other variables can only be set in the environment.
 
-The Podman installer writes the API's environment into its container definition on every run, so changes there are lost. On a Podman installation, use the **Settings** page.
+The installer writes the API's environment into its container definition on every run, so changes there are lost. If you used the installer, use the **Settings** page.
+
+From version 0.2.1, secrets can also come from files, such as those a container platform mounts: `GLODRIK_DATABASE_URL_FILE` names a file with the value of `GLODRIK_DATABASE_URL`. The same goes for `GLODRIK_VALKEY_URL`, `GLODRIK_WORKER_TOKEN`, `GLODRIK_SECRET_KEY`, `GLODRIK_METRICS_DATABASE_URL` and `GLODRIK_OIDC_CLIENT_SECRET`, and from version 0.2.2 `GLODRIK_LIBRARY_S3_ACCESS_KEY` and `GLODRIK_LIBRARY_S3_SECRET_KEY`. Set either the variable or its file, not both.
 
 ## Also on the Settings page
 
@@ -45,4 +47,9 @@ The Podman installer writes the API's environment into its container definition 
 | `GLODRIK_MANAGEMENT_EE` | The image of Glodrik's management execution environment. Every organization gets it as a built-in execution environment. |
 | `GLODRIK_API_NAME` | The API's name in **Topology**, default the host name. |
 | `GLODRIK_METRICS_DATABASE_URL` | A separate database for the performance figures. Default: the `metrics` schema in Glodrik's database. |
-| `GLODRIK_LIBRARY_DIR` | The directory for the [Library's](/use/library) collection tarballs. Several API instances need the same shared directory. Without it, the Library can't take uploads. The Podman installer uses the volume `glodrik-library`. |
+| `GLODRIK_LIBRARY_DIR` | The directory for the [Library's](/use/library) collection tarballs. Several API instances need the same shared directory, or a bucket instead (`GLODRIK_LIBRARY_S3_BUCKET`). Without either, the Library can't take uploads. The installer uses the volume `glodrik-library`. |
+| `GLODRIK_LIBRARY_S3_BUCKET` | From version 0.2.2: an S3-compatible bucket for the Library's tarballs (AWS S3, Ceph, OpenShift Data Foundation, …), which several API instances share without a shared directory. The names in the bucket are those in the directory, below `GLODRIK_LIBRARY_S3_PREFIX` if set, so `aws s3 sync <directory> s3://<bucket>/<prefix>` moves the files of an installation. Uploads are checked in the system's temporary directory first, or in `GLODRIK_LIBRARY_DIR` if set: it needs room for the largest tarball. |
+| `GLODRIK_LIBRARY_S3_ENDPOINT` | The S3 server's address, such as `https://s3.example.com`. Without it, AWS S3. |
+| `GLODRIK_LIBRARY_S3_REGION` | The bucket's region. |
+| `GLODRIK_LIBRARY_S3_ACCESS_KEY`, `GLODRIK_LIBRARY_S3_SECRET_KEY` | The bucket's keys. Without them, the usual AWS sources: `AWS_*` variables, an instance or pod role. |
+| `GLODRIK_LIBRARY_S3_CA_FILE` | The S3 server's CA certificates (PEM), instead of the system's. |

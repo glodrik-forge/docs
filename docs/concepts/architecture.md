@@ -1,9 +1,9 @@
 ---
 title: Architecture
-description: See which services accept requests, dispatch work, and run Ansible in a Podman installation.
+description: See which services accept requests, dispatch work, and run Ansible on a single host.
 ---
 
-The [Podman installer](/get-started/install) runs the services below on one Linux host. The hosts in your inventories can be on other networks.
+The [installer](/get-started/install) runs the services below on one Linux host. The hosts in your inventories can be on other networks.
 
 ![Single-host Glodrik architecture. Browsers and CLI clients connect over HTTPS through the proxy and frontend to the API. The API uses PostgreSQL and exchanges jobs and events with the worker through Valkey. For each job, the worker starts an execution environment and, when the job connects to hosts, a connection broker. The broker holds the machine credentials and connects to the inventory hosts, directly or through a gateway.](/media/diagrams/single-host-architecture.svg)
 
@@ -15,7 +15,7 @@ The [Podman installer](/get-started/install) runs the services below on one Linu
 | API | Authenticates users, checks permissions, dispatches jobs, and serves job status and output. |
 | PostgreSQL | Keeps configuration and job history. Back it up together with the Glodrik configuration directory. |
 | Valkey | Transports queued work and job events between the API and workers. |
-| Worker | Prepares job inputs and starts the execution environment for each job through Podman, and a connection broker when the job connects to hosts. |
+| Worker | Prepares job inputs and starts the execution environment for each job with its own Podman, whichever engine runs Glodrik, and a connection broker when the job connects to hosts. |
 | Execution environment | Runs Ansible with the collections and tools the playbook needs. It gets no logins of your hosts. |
 | Connection broker | Holds the job's machine credentials and opens the SSH and WinRM connections to the target hosts, directly or through a configured [SSH gateway](/administration/gateways). Ansible in the execution environment only uses these connections. |
 
