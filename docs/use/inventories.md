@@ -7,7 +7,7 @@ description: Manage hosts, groups, variables, and synchronized inventory sources
 
 1. Open **Inventories → New inventory**, choose the owner, and save it.
 2. Open **Hosts** to add targets. Give each host a stable inventory name and set its connection address if different. A host without a port uses its group's or credential's, else the connection's default, such as 22 for SSH.
-3. Use **Groups** to organize hosts and share variables. Select applicable machine credentials and gateways for your hosts.
+3. Use **Groups** to organize hosts and share variables. Select applicable machine credentials and gateways for your hosts. A host uses its own gateway, else its groups', else the inventory's: set that under **Edit → Connection → Gateway** for hosts that all go through the same gateway or [gateway group](/administration/gateways#use-a-gateway-group).
 4. Check the effective variables for a host or group before a launch. Review where a value came from when the same key appears at several levels.
 
 [![The Production inventory shows host addresses, their NetBox source, and their last job results.](/media/screenshots/inventory.webp)](/media/screenshots/inventory.webp)
