@@ -136,6 +136,29 @@ Run two or more of each, and use an external PostgreSQL with failover, such as C
 
 Valkey is a single instance: the chart's own, which Kubernetes starts again if it fails, or an external one at one address.
 
+```yaml
+url: https://glodrik.example.com
+api:
+  replicas: 2
+frontend:
+  replicas: 2
+proxy:
+  replicas: 2
+worker:
+  replicas: 2
+postgresql:
+  enabled: false
+  existingSecret: glodrik-database
+valkey:
+  enabled: false
+  existingSecret: glodrik-valkey
+library:
+  s3:
+    bucket: glodrik-library
+    endpoint: https://s3.example.com
+    existingSecret: glodrik-library-s3
+```
+
 | Value | Meaning |
 |---|---|
 | `postgresql.enabled`, `.existingSecret` | `false`, and a Secret in Glodrik's namespace with the key `database-url`: `postgresql+psycopg://user:password@host:5432/glodrik?sslmode=verify-full` |
