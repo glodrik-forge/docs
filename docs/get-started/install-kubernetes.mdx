@@ -52,10 +52,12 @@ The pods run as user 65532 (`uid`).
 ```sh
 oc new-project glodrik
 oc new-project glodrik-jobs
-helm install glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --set url=https://glodrik.example.com
+helm install glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --set url=https://glodrik.apps.okd.example.com
 ```
 
 The chart detects OpenShift and lets it choose the pods' users (`restricted-v2`).
+
+An address under the cluster's apps domain, such as `glodrik.apps.<cluster>.<domain>`, needs nothing else: it must match the domain of the DNS entries made when installing OpenShift, and the router's default certificate covers it. For another address, create its DNS entry and give the Route a certificate for it.
 
   </Tab>
 </Tabs>
@@ -143,16 +145,33 @@ Keep the Library in a bucket or on a `ReadWriteMany` volume.
 
 ## Install without internet access
 
-Mirror the images listed under [Use your own registry](/get-started/install#use-your-own-registry), except the gateway and troubleshooting images, then set where they are:
+Each release on [GitHub Releases](https://github.com/glodrik-forge/glodrik/releases) has the chart's package, `glodrik-<version>.tgz`, and `glodrik-helm-images-<version>.txt`, the images it uses. Mirror these repositories with these tags into your registry, such as Quay, Harbor or Zot. `<version>` is Glodrik's version, such as `0.2.2`:
+
+| Repository | Tag | Needed by |
+|---|---|---|
+| `ghcr.io/glodrik-forge/glodrik-api` | `<version>` | Glodrik |
+| `ghcr.io/glodrik-forge/glodrik-frontend` | `<version>` | Glodrik |
+| `ghcr.io/glodrik-forge/glodrik-worker` | `<version>` | Glodrik |
+| `ghcr.io/glodrik-forge/glodrik-broker` | `<version>` | Glodrik's jobs |
+| `ghcr.io/glodrik-forge/glodrik-management-ee` | `<version>` | Glodrik's jobs |
+| `quay.io/hummingbird/postgresql` | `19` | The chart's PostgreSQL |
+| `quay.io/hummingbird/valkey` | `9` | The chart's Valkey |
+
+Then install from the chart's package and set where the images are:
+
+```sh
+helm install glodrik ./glodrik-<version>.tgz -n glodrik -f values.yaml
+```
 
 ```yaml
+url: https://glodrik.example.com
 images:
   registry: registry.example.com/glodrik-forge
   postgresql: registry.example.com/hummingbird/postgresql:19
   valkey: registry.example.com/hummingbird/valkey:9
 ```
 
-The chart is an OCI artifact: copy it into your registry too, for example with `helm pull` and `helm push`.
+The package also works with `helm push` into your registry, if you install from there.
 
 ## Connect gateways
 
