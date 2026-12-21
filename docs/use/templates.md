@@ -5,9 +5,10 @@ description: Create a repeatable launch configuration for a playbook.
 
 1. In **Templates**, choose the folder where the template should live and select **New template**.
 2. Select the project and playbook, the inventory, and keep the [default execution environment](/use/environments#default-execution-environment) or choose another one that has the required dependencies. If the playbook is missing, verify that the project has synced and that you are looking at the intended branch.
-3. Set the limit: the hosts or groups to run on, or `all` for every host of the inventory. Add extra variables or Vault credentials if needed, and a [survey](/use/surveys) to collect answers from the person launching. Under **Run options**, set [the job type, tags and other options](#run-options) of `ansible-playbook` if the jobs need them.
-4. Select **Prompt on launch** under each setting the person launching may change, such as the limit or the inventory.
-5. Save, open the template, and select **Launch**. Change the prompted settings, answer the survey, review the inputs, then follow the job's output.
+3. Set the limit: the hosts or groups to run on, or `all` for every host of the inventory. Add extra variables or Vault credentials if needed. Choose the job type (**Run** or **Check**) and, under **Run options**, set [tags and other options](#run-options) of `ansible-playbook` if the jobs need them.
+4. Select the speech bubble beside each setting the person launching may change, such as the limit or the inventory. A filled bubble means prompt on launch; the count at the top shows how many there are, and selecting it outlines them.
+5. Save. To collect answers from the person launching, add a [survey](/use/surveys) on the template's **Survey** tab.
+6. Open the template and select **Launch**. Change the prompted settings, answer the survey, review the inputs, then follow the job's output.
 
 ## Prompt on launch
 
@@ -33,7 +34,7 @@ A schedule of the template can make the same choices. A relaunch reuses the job'
 | **Force handlers** | Notified handlers run even if a task fails on the host (`--force-handlers`). |
 | **Become** | Every play runs with become (`--become`). The become password comes from the host's credential. |
 
-Select **Prompt on launch** at an option to let the person launching, or a schedule, choose another value, for example **Check** before a real run. Force handlers and become have no prompt: they are the template's. The [job](/use/jobs) page shows the options a job ran with under **Options**, and **Compare with** lists the options that differ between two runs.
+Select the speech bubble beside an option to let the person launching, or a schedule, choose another value, for example **Check** before a real run. Force handlers and become have no prompt: they are the template's. The [job](/use/jobs) page shows the options a job ran with under **Options**, and **Compare with** lists the options that differ between two runs.
 
 Diff mode and higher verbosity show more of what the playbook handles. Glodrik masks secrets in that output as in the rest of it.
 
