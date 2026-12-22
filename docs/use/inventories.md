@@ -12,6 +12,14 @@ description: Manage hosts, groups, variables, and synchronized inventory sources
 
 [![The Production inventory shows host addresses, their NetBox source, and their last job results.](/media/screenshots/inventory.webp)](/media/screenshots/inventory.webp)
 
+## Disable a host
+
+*Since Glodrik 0.2.3.* Switch a host off to keep it out of jobs without removing it, for example while it's in maintenance. Use the **Enabled** switch in its row of the **Hosts** tab, on its page, or on its form. To switch several at once, select their rows, then select **Enable** or **Disable**. Sourced hosts can be switched off too, and stay off through their source's syncs.
+
+Jobs leave a disabled host out, as if it weren't in the inventory, also from its groups. It keeps its variables, groups, and past results, and the inventory's page counts the disabled hosts. A launch whose delegate hosts name a disabled host is refused.
+
+A source can disable the hosts it reports, such as stopped virtual machines: see [Disable hosts from a source](#disable-hosts-from-a-source).
+
 ## Copy an inventory
 
 *Since Glodrik 0.2.3.* In the inventory's row of the **Inventories** list, or on its page, select **More actions**, then **Copy**, and enter a name; the copy opens. The copy has the same owner and everything the inventory holds now: its variables and gateway, its hosts and groups with their variables, and the credentials and gateways set on them. Its sources come along with what they last synced; the copy's next sync updates it, and the original stays as it is. Schedules, permissions, and notifications stay with the original. Copying needs edit on the owner and use on the credentials, gateways, projects, and execution environments the inventory uses. The audit log records the copy as one entry instead of an entry for each host.
@@ -29,3 +37,9 @@ A source's `ansible_host` and `ansible_port` become the host's address and port,
 From a source or set by hand, `ansible_connection` can be `ssh`, `psrp` or `winrm` (see [Windows hosts](/use/windows)), or `local`: such a host runs in the execution environment.
 
 Use **Sync after the project** on a project-backed source to pick up project changes automatically or **Update on launch** to refresh before a job, subject to the source's cache setting. An inventory can also [schedule source syncs](/use/schedules).
+
+### Disable hosts from a source
+
+*Since Glodrik 0.2.3.* Under **Sync behavior**, set **Enabled variable** to a host variable that the source reports, such as `status`, or a path into one, such as `runtime.powerState`. Set **Enabled value** to the value that means enabled, such as `running` or `poweredOn`. Without a value, a true value means enabled: `true`, `yes`, `on`, or a number other than 0.
+
+Hosts whose variable has another value are disabled while the source reports them so; their **Enabled** column shows which source. A host without the variable stays enabled. The hand switch can't turn such a host on: change the source's enabled variable instead. A change to either field applies at once to what the source last synced.
