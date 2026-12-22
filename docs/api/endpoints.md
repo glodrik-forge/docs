@@ -17,6 +17,7 @@ Paths are relative to the instance's base URL. Use the same instance's `/api/doc
 | Sync an inventory source | `POST /api/inventories/{inventory_id}/sources/{source_id}/sync` |
 | List available execution environments | `GET /api/execution-environments` |
 | List templates and launch one | `GET /api/templates`, `POST /api/templates/{id}/launch` |
+| Launch a template by webhook, with its webhook secret | `POST /api/webhooks/templates/{id}` with `Authorization: Bearer <secret>` |
 | Validate a survey definition | `POST /api/surveys/check` |
 | Query job history | `GET /api/job-runs` |
 | Read job details and stored output | `GET /api/jobs/{id}`, `GET /api/jobs/{id}/events` |
