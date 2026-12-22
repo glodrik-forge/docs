@@ -25,3 +25,7 @@ When **Install requirements** is enabled, Glodrik looks for `collections/require
 ## Diagnose sync failures
 
 Check the sync job's output and the project's last successful revision. Check the repository URL, branch, and credential first. For private certificate authorities, Git proxies, submodules, or Git LFS, review **Connection settings** (proxy and certificate authority) and **Advanced Git options** (submodules and LFS), and confirm the worker can reach every required source.
+
+## Copy a project
+
+*Since Glodrik 0.2.3.* In the project's row of the **Projects** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, repository or path, and settings, and a Git copy syncs once, as a new project does. Its webhook secrets, schedules, permissions, and notifications stay with the original.

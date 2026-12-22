@@ -47,6 +47,10 @@ Hover over the state to see each worker's result, for example `connection refuse
 
 A job doesn't start if its worker can't reach a gateway the job's hosts use. It ends with an error that names the gateway.
 
+## Copy a gateway
+
+*Since Glodrik 0.2.3.* In the gateway's row under **Topology → Gateways**, select **More actions**, then **Copy**, and enter a name. The copy has the same address, port, and **Reached through**, or a group's members, and its form opens to change them.
+
 ## Use a gateway group
 
 A gateway group lets several gateways share the same hosts. If one gateway is down, jobs use another, and jobs are spread across the gateways.

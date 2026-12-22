@@ -18,4 +18,8 @@ The **Output** tab lets you filter by host or task result. It shows each task re
 
 Cancel a queued or running job if you need to stop it. Cancellation does not undo changes a task has already made.
 
-When **Relaunch** is available, check the selected revision. Use the original revision to rerun the previous input, or choose the latest revision where supported. Previously recorded variables, including survey answers, are reused. CLI test runs and externally reported runs have their own launch behavior. See [CLI test runs](/cli/test-runs) and [externally reported runs](/collection/reported-runs).
+## Launch a job again
+
+Select **Launch again** on the job's page. For a Git project, choose **Same commit** to run the job's own revision again, or the latest commit. The job's limit, variables, survey answers, and prompt choices are reused. CLI test runs and externally reported runs have their own launch behavior. See [CLI test runs](/cli/test-runs) and [externally reported runs](/collection/reported-runs).
+
+*Since Glodrik 0.2.3.* When hosts failed or were unreachable, **Launch again** also offers **Failed hosts only**, with their names. The new job runs only on those hosts: their names become its limit. That works even if the template doesn't prompt for the limit, as it only narrows the job's own run.

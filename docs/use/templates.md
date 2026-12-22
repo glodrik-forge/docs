@@ -38,6 +38,10 @@ Select the speech bubble beside an option to let the person launching, or a sche
 
 Diff mode and higher verbosity show more of what the playbook handles. Glodrik masks secrets in that output as in the rest of it.
 
+## Copy a template
+
+*Since Glodrik 0.2.3.* In the template's row of the **Templates** list, or on its page, select **More actions**, then **Copy**. Enter a name and choose a folder of the same team; the copy opens. The copy has the template's settings, prompts, and survey. Its schedules, permissions, and notifications stay with the original. Copying needs edit on the chosen folder and use on the project, inventory, and credentials, as creating the template would.
+
 ## Run jobs of a template at the same time
 
 Jobs of the same template run one after another, so a schedule and a launch by hand don't change the same hosts at once. The next job shows why it waits. Select **Allow simultaneous jobs** in the template if its jobs may overlap, for example because each one works on different hosts. Jobs of different templates don't wait for each other.

@@ -20,3 +20,7 @@ The SSH key of a machine or source control credential may have a passphrase: ent
 Give users permission to use a credential for the intended resource. Limit permission to edit or rotate it. If a form omits an expected credential, check its type, organization, and the user's access. When replacing a credential, inspect its usage first and verify a run with the replacement.
 
 Glodrik masks known secrets in job output. Use Ansible's `no_log: true` on tasks that handle sensitive data, and avoid printing passwords or tokens from playbooks.
+
+## Copy a credential
+
+*Since Glodrik 0.2.3.* In the credential's row of the **Credentials** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, settings, and stored secrets, which you don't see or enter again. Copying needs permission to edit the credential, as its secrets go along. The copy's secrets stay with its server: if you change its URL to another server, enter them again.
