@@ -13,6 +13,7 @@ Paths are relative to the instance's base URL. Use the same instance's `/api/doc
 | Start a project sync | `POST /api/projects/{id}/sync` |
 | Browse discovered project content | `GET /api/projects/{id}/content` |
 | List inventories, hosts, and sources | `GET /api/inventories`, `GET /api/inventories/{id}/hosts`, `GET /api/inventories/{id}/sources` |
+| Switch hosts on or off | `POST /api/inventories/{id}/hosts/enabled` with `{"ids": [...], "enabled": false}` |
 | Sync an inventory source | `POST /api/inventories/{inventory_id}/sources/{source_id}/sync` |
 | List available execution environments | `GET /api/execution-environments` |
 | List templates and launch one | `GET /api/templates`, `POST /api/templates/{id}/launch` |
