@@ -76,6 +76,65 @@ Events from other repositories launch the template too, so a pipeline repository
 
 For a git server's secret, choose a source control credential under **Report result to git server**. Its token must be allowed to set commit statuses (Bitbucket: an HTTP access token). The git server then shows the job at the commit, as it shows CI: pending when it's launched, then passed, failed, or canceled, with a link to the job. It's named `glodrik/<template name>`. Glodrik sends the token only to the project's git server; the job's page shows **Result to git server** and why a result wasn't reported, for example for a repository on another server. A git server that's unreachable is tried again after 1, 5, and 30 minutes.
 
+## Let hosts request runs
+
+*Since Glodrik 0.2.3.* A host of the template's inventory can ask for a run of the template on itself, for example a laptop that comes online, or a machine at a branch office with a changing address. Glodrik doesn't need to know where the host is, or dynamic DNS for it: it can connect to the address the host reports. Hosts send their requests to a port of their own, which serves nothing else, so only their networks need to reach it. Your administrator opens it at [installation](/get-started/install#let-hosts-request-runs).
+
+1. In the template's settings, select **Allow host requests** and save.
+2. On the template's **Permissions** tab, under **Host requests**, select **Edit**. Choosing how hosts prove who they are needs admin on the template, as webhook secrets do.
+3. Under **Host authentication**, choose **Token**, or **Client certificate** with the **Certificate authority** that signs the hosts' certificates (a credential of type CA) and the rules under **Certificate names the host**.
+4. Select **Use the address the host reports** for hosts without a fixed address. Glodrik then connects to the `address` in the request, else to the address the request came from, instead of the inventory's. Have hosts behind NAT report an address Glodrik can reach, such as their VPN address.
+5. Save. The card shows the **Request URL** hosts call.
+
+A host request runs the template for its team, shown as **Runs as**, on that host only. Only hosts of the template's inventory are accepted, and not while they're [disabled](/use/inventories#disable-a-host). While a host's request job is queued or running, its next request is refused. The job's page shows which host asked and the address Glodrik connected to. That address is for this job only, and a relaunch uses it again; the inventory doesn't change. A copy of the template has the same settings.
+
+### Prove the host with a token
+
+Each host has a token of its own, for every template of its inventory. Put it on the host in one of two ways:
+
+- **Shown once:** open the host in its inventory and select **New token** beside **Host request token**. Copy the token into your image, device management or configuration code: it isn't shown again. This works for hosts Glodrik has never reached.
+- **Handed by a job:** a job of a template with token authentication gives each of its hosts the token as the variable `glodrik_host_request_token`, and the request URL as `glodrik_host_request_url`, so the run can set the host up to send requests, for example with a systemd timer or a scheduled task at login. Hosts without a token get one then. Glodrik masks it in the job's output.
+
+**New token** also replaces a token, for example for a laptop that was lost: the old one stops working at once.
+
+**Deleting a host deletes its token.** A host created again with the same name is a new host without a token, and the token on the machine doesn't work for it any more: give it a new one, shown once or by a job, before its next request. The same goes for a host that a source removes and brings back later, and for the hosts of a copied inventory.
+
+### Prove the host with a client certificate
+
+The host sends a certificate that the template's certificate authority signed. The rules under **Certificate names the host** say where the certificate names the host and what it must say there; one matching rule is enough:
+
+| Field | Where in the certificate |
+|---|---|
+| **Subject alternative name: DNS** | A DNS name of its subject alternative names, as Active Directory Certificate Services, FreeIPA and most other CAs put a machine's name |
+| **Subject alternative name: IP address** | An IP address of its subject alternative names |
+| **Subject: common name** | The `CN` of its subject, for CAs that put the name only there |
+
+The value is text with the host's variables as `{{ name }}`: `inventory_hostname`, or any of the host's own variables. Filters and expressions aren't allowed. Names compare in any case. For example:
+
+- `{{ inventory_hostname }}` as DNS name, the default: the certificate names the host as the inventory does.
+- `{{ glodrik_fqdn }}` as DNS name, for inventories with short names: set `glodrik_fqdn` on each host to its full name. A host without the variable doesn't match this rule.
+- `{{ inventory_hostname }}.corp.example.com` as common name, for short inventory names and a CA that writes the full name into the subject.
+
+### Send a request
+
+The request is a `POST` with a JSON body. `host` is the host's name in the inventory, `address` the address to connect to (used only with **Use the address the host reports**), and `vars` answers the [survey](/use/surveys) and gives extra variables, as a [webhook](#from-any-system) body does. With a token:
+
+```sh
+curl --fail -X POST "$URL" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"host": "laptop-042", "address": "10.8.0.17"}'
+```
+
+With a client certificate, from Windows PowerShell:
+
+```powershell
+$cert = Get-ChildItem Cert:\LocalMachine\My | Where-Object { $_.Subject -eq "CN=laptop-042" }
+Invoke-RestMethod -Method Post -Uri $Url -Certificate $cert -ContentType "application/json" `
+  -Body '{"host": "laptop-042"}'
+```
+
+`host` is required with both kinds of authentication. Glodrik answers with the job. A refused request says why: a wrong token (401), a certificate that isn't accepted for the host (403), a disabled host or a job that's still running (409).
+
 ## Run jobs of a template at the same time
 
 Jobs of the same template run one after another, so a schedule and a launch by hand don't change the same hosts at once. The next job shows why it waits. Select **Allow simultaneous jobs** in the template if its jobs may overlap, for example because each one works on different hosts. Jobs of different templates don't wait for each other.

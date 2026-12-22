@@ -114,7 +114,12 @@ worker:
 | `expose.type` | `route` on OpenShift, else `ingress` | `route`, `ingress`, or `none` to expose the Service `glodrik-proxy` (HTTP, port 8080) yourself |
 | `expose.ingress.className`, `.annotations`, `.tlsSecret` | | The Ingress. Without a TLS Secret, the controller's default certificate |
 | `expose.route.annotations` | a timeout of 10 minutes | The Route's annotations |
+| `hostRequests.enabled`, `.url`, `.tlsSecret` | off | From version 0.2.3: [host requests](/use/templates#let-hosts-request-runs) at `url`, with the certificate and key in the Secret `tlsSecret`. The proxy ends their TLS itself, for the hosts' client certificates |
+| `hostRequests.expose` | `route` on OpenShift, else `loadbalancer` | `route` (a passthrough Route for the host of `url`), `loadbalancer` (the Service `glodrik-host-requests` as a LoadBalancer), or `none` to expose that Service (port 8443) yourself |
+| `hostRequests.sourceRanges` | | With `loadbalancer`: the addresses (CIDR) that may connect |
 | `networkPolicies` | `true` | The network policies |
+
+Through a Route, Glodrik sees the router's address as the hosts' requests' source: let the templates use the address the host reports. A LoadBalancer keeps the hosts' addresses.
 
 On OpenShift, the Route uses the router's default certificate. If it's signed by the cluster's own CA, give the workers that CA in `worker.trustedCA`.
 
