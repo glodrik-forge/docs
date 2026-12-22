@@ -22,6 +22,8 @@ Paths are relative to the instance's base URL. Use the same instance's `/api/doc
 | Make a host's host request token, shown once | `POST /api/inventories/{id}/hosts/{id}/host-request-token` |
 | Set how hosts prove who they are for a template's host requests | `PATCH /api/templates/{id}/host-requests` |
 | Validate a survey definition | `POST /api/surveys/check` |
+| Turn a template's survey on or off | `PATCH /api/templates/{id}` with `{"survey_enabled": false}` |
+| Set or remove defaults of a survey's password questions | `PATCH /api/templates/{id}/survey/password-defaults` with `{"defaults": {"<variable>": "<value>"}}`, `null` removes one |
 | Query job history | `GET /api/job-runs` |
 | Read job details and stored output | `GET /api/jobs/{id}`, `GET /api/jobs/{id}/events` |
 | List schedules or preview their recurrence | `GET /api/schedules`, `POST /api/schedules/preview` |
