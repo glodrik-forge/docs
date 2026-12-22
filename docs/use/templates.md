@@ -40,7 +40,7 @@ Diff mode and higher verbosity show more of what the playbook handles. Glodrik m
 
 ## Copy a template
 
-*Since Glodrik 0.2.3.* In the template's row of the **Templates** list, or on its page, select **More actions**, then **Copy**. Enter a name and choose a folder of the same team; the copy opens. The copy has the template's settings, prompts, and survey. Its schedules, permissions, and notifications stay with the original. Copying needs edit on the chosen folder and use on the project, inventory, and credentials, as creating the template would.
+*Since Glodrik 0.2.3.* In the template's row of the **Templates** list, or on its page, select **More actions**, then **Copy**. Enter a name and choose a folder of the same team; the copy opens. The copy has the template's settings, prompts, and survey, and the defaults of the survey's password questions if you may edit the template. Its schedules, permissions, and notifications stay with the original. Copying needs edit on the chosen folder and use on the project, inventory, and credentials, as creating the template would.
 
 ## Launch by webhook
 
