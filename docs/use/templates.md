@@ -42,6 +42,40 @@ Diff mode and higher verbosity show more of what the playbook handles. Glodrik m
 
 *Since Glodrik 0.2.3.* In the template's row of the **Templates** list, or on its page, select **More actions**, then **Copy**. Enter a name and choose a folder of the same team; the copy opens. The copy has the template's settings, prompts, and survey. Its schedules, permissions, and notifications stay with the original. Copying needs edit on the chosen folder and use on the project, inventory, and credentials, as creating the template would.
 
+## Launch by webhook
+
+*Since Glodrik 0.2.3.* Other systems and git servers can launch a template by calling its webhook. Select **Enable webhooks** in the template's settings. Then, on its **Permissions** tab, under **Webhook secrets**, select **New secret**: name it after the system that uses it and choose its **Source**. Enter the payload URL and the secret at that system; the secret isn't shown again. Each system gets its own secret, so one template can be launched by GitLab and by Satellite. Calls are refused while the webhook is off or the template has no secret. Turning it on needs edit on the template, making secrets needs admin.
+
+A webhook job runs for the template's team, shown as **Runs as**, not with a user's rights: it keeps working when the person who set it up leaves. Prompts other than the survey and extra variables aren't asked. The job's page shows that a webhook launched it, and with which secret. A copy of the template keeps **Enable webhooks** but not the secrets.
+
+### From any system
+
+Choose **Any system** for systems such as NetBox, Red Hat Satellite, or Alertmanager. Every call launches the template. The caller proves the secret in one of these ways:
+
+- the header `Authorization: Bearer <secret>`, which most systems can add as a custom header;
+- an HMAC-SHA512 signature of the body in `X-Hook-Signature`, which NetBox sends when you enter the secret as the webhook's **Secret**;
+- an HMAC-SHA256 signature of the body in `X-Hub-Signature-256: sha256=<signature>`.
+
+A JSON body gives the job its variables, as a launch does:
+
+- a key named like a survey question answers it, checked as at launch; a required question without an answer refuses the call;
+- other keys are extra variables if the template prompts for extra variables, otherwise they're ignored, so fields a system always sends don't get in the way.
+
+The whole body also reaches the job as `glodrik_webhook_payload`: parsed if it's JSON, else as text. Ansible never evaluates templates in what a call sent, so a value such as `{{ lookup('pipe', 'id') }}` stays plain text, also when the job is launched again. For example, a NetBox event rule on devices whose webhook body template is `{"device": "{{ data.name }}"}` answers a survey question `device`.
+
+### From a git server
+
+Choose **GitHub Enterprise**, **GitLab**, **Gitea or Forgejo**, or **Bitbucket Data Center**, and enter the secret as the webhook's secret, or as GitLab's secret token. A git server's source needs a git project. These events launch the template:
+
+- a push to the template's branch, else the project's branch, else the repository's default branch. Bitbucket doesn't send the default branch: set the template's or the project's branch;
+- an opened or reopened pull request (merge request), or new commits on one, from a branch of the same repository. Pull requests from forks are ignored, as their code would run with the template's credentials. The job runs the pull request's branch, so the project must allow a branch per template.
+
+Events from other repositories launch the template too, so a pipeline repository can be triggered by others: the secret decides. The job syncs the project first and runs its commit. It gets `glodrik_webhook_event` (`push` or `pull_request`), `glodrik_webhook_commit`, `glodrik_webhook_branch` (a pull request's branch), and the event as `glodrik_webhook_payload`. Other events, such as issues, are ignored.
+
+### Report the result to the git server
+
+For a git server's secret, choose a source control credential under **Report result to git server**. Its token must be allowed to set commit statuses (Bitbucket: an HTTP access token). The git server then shows the job at the commit, as it shows CI: pending when it's launched, then passed, failed, or canceled, with a link to the job. It's named `glodrik/<template name>`. Glodrik sends the token only to the project's git server; the job's page shows **Result to git server** and why a result wasn't reported, for example for a repository on another server. A git server that's unreachable is tried again after 1, 5, and 30 minutes.
+
 ## Run jobs of a template at the same time
 
 Jobs of the same template run one after another, so a schedule and a launch by hand don't change the same hosts at once. The next job shows why it waits. Select **Allow simultaneous jobs** in the template if its jobs may overlap, for example because each one works on different hosts. Jobs of different templates don't wait for each other.

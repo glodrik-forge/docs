@@ -18,7 +18,7 @@ description: Connect a repository, sync its content, and choose which revision t
 - Use **Sync project** to update on demand or **Schedules** for regular updates.
 - Enable **Update on launch** to have Glodrik check for an update before launches. The cache timeout controls how long a recent sync can be reused.
 - Enable **Allow branch override** on the project if templates should use a different branch. Check the revision recorded on the job to confirm what ran.
-- To sync on push, enable **Sync on push**, create a webhook secret on the project's **Permissions** tab, and configure a webhook in GitHub, GitLab, Gitea or Forgejo with the supplied endpoint and secret. Pushes are refused until the project has a secret. Verify the first delivery in the project's sync history.
+- To sync on push, enable **Sync on push**, create a webhook secret on the project's **Permissions** tab, and configure a webhook in GitHub, GitLab, Gitea, Forgejo or Bitbucket Data Center with the supplied endpoint and secret; Bitbucket needs the project's branch set. Pushes are refused until the project has a secret. Verify the first delivery in the project's sync history.
 
 When **Install requirements** is enabled, Glodrik looks for `collections/requirements.yml` and `roles/requirements.yml`. It uses the organization's Galaxy servers when they are configured.
 
