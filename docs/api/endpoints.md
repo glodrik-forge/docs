@@ -18,6 +18,9 @@ Paths are relative to the instance's base URL. Use the same instance's `/api/doc
 | List available execution environments | `GET /api/execution-environments` |
 | List templates and launch one | `GET /api/templates`, `POST /api/templates/{id}/launch` |
 | Launch a template by webhook, with its webhook secret | `POST /api/webhooks/templates/{id}` with `Authorization: Bearer <secret>` |
+| Request a run of a template on a host, from the host, on the host request port | `POST /api/host-requests/templates/{id}` with `{"host": "<name>"}` and the host's token or client certificate |
+| Make a host's host request token, shown once | `POST /api/inventories/{id}/hosts/{id}/host-request-token` |
+| Set how hosts prove who they are for a template's host requests | `PATCH /api/templates/{id}/host-requests` |
 | Validate a survey definition | `POST /api/surveys/check` |
 | Query job history | `GET /api/job-runs` |
 | Read job details and stored output | `GET /api/jobs/{id}`, `GET /api/jobs/{id}/events` |

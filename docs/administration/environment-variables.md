@@ -7,7 +7,7 @@ Most settings are also on the **Settings** page. A value set in the API service'
 
 The installer writes the API's environment into its container definition on every run, so changes there are lost. If you used the installer, use the **Settings** page.
 
-From version 0.2.1, secrets can also come from files, such as those a container platform mounts: `GLODRIK_DATABASE_URL_FILE` names a file with the value of `GLODRIK_DATABASE_URL`. The same goes for `GLODRIK_VALKEY_URL`, `GLODRIK_WORKER_TOKEN`, `GLODRIK_SECRET_KEY`, `GLODRIK_METRICS_DATABASE_URL` and `GLODRIK_OIDC_CLIENT_SECRET`, and from version 0.2.2 `GLODRIK_LIBRARY_S3_ACCESS_KEY` and `GLODRIK_LIBRARY_S3_SECRET_KEY`. Set either the variable or its file, not both.
+From version 0.2.1, secrets can also come from files, such as those a container platform mounts: `GLODRIK_DATABASE_URL_FILE` names a file with the value of `GLODRIK_DATABASE_URL`. The same goes for `GLODRIK_VALKEY_URL`, `GLODRIK_WORKER_TOKEN`, `GLODRIK_SECRET_KEY`, `GLODRIK_METRICS_DATABASE_URL` and `GLODRIK_OIDC_CLIENT_SECRET`, from version 0.2.2 `GLODRIK_LIBRARY_S3_ACCESS_KEY` and `GLODRIK_LIBRARY_S3_SECRET_KEY`, and from version 0.2.3 `GLODRIK_HOST_REQUEST_SECRET`. Set either the variable or its file, not both.
 
 ## Also on the Settings page
 
@@ -27,6 +27,7 @@ From version 0.2.1, secrets can also come from files, such as those a container 
 | `GLODRIK_CERT_VALIDITY_HOURS` | How long a job's gateway certificate is valid, default 8. Open connections outlive it; only reconnects after that fail. |
 | `GLODRIK_WORKER_OFFLINE_SECONDS` | A worker without a heartbeat for this long is offline and gets no new jobs, default 60. |
 | `GLODRIK_NO_WORKER_TIMEOUT_SECONDS` | A job that no worker could take for this long ends with an error, default 3600. 0 waits forever. |
+| `GLODRIK_HOST_REQUEST_URL` | From version 0.2.3: where hosts send [host requests](/use/templates#let-hosts-request-runs), the proxy's host request port, for example `https://glodrik.example.com:8444`. |
 | `GLODRIK_TEST_RUN_MAX_MB` | The largest compressed upload of a CLI test run, default 50. |
 | `GLODRIK_LIBRARY_MAX_MB` | The largest collection tarball published or uploaded to the [Library](/use/library), default 100. |
 | `GLODRIK_MASK_PATTERNS` | Python regular expressions, one per line, that workers mask in job output in addition to the built-in detectors. With a group, only the group's text is masked. At most 50. |
@@ -43,6 +44,7 @@ From version 0.2.1, secrets can also come from files, such as those a container 
 | `GLODRIK_VALKEY_URL` | Valkey, `redis://:<password>@host:port/0`. |
 | `GLODRIK_SECRET_KEY` | 32 bytes, base64. Encrypts stored credentials. Without it, they can't be read: keep it with your backups. |
 | `GLODRIK_WORKER_TOKEN` | The token workers use, at least 32 characters. |
+| `GLODRIK_HOST_REQUEST_SECRET` | From version 0.2.3: what the proxy's host request port adds to each request, at least 32 characters. Without it, [host requests](/use/templates#let-hosts-request-runs) are refused. The installer and the Helm chart generate it. |
 | `GLODRIK_CA_KEY` | The SSH user CA's private key, which signs gateway certificates. |
 | `GLODRIK_MANAGEMENT_EE` | The image of Glodrik's management execution environment. Every organization gets it as a built-in execution environment. |
 | `GLODRIK_API_NAME` | The API's name in **Topology**, default the host name. |
