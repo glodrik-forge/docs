@@ -12,6 +12,10 @@ description: Manage hosts, groups, variables, and synchronized inventory sources
 
 [![The Production inventory shows host addresses, their NetBox source, and their last job results.](/media/screenshots/inventory.webp)](/media/screenshots/inventory.webp)
 
+## Copy an inventory
+
+*Since Glodrik 0.2.3.* In the inventory's row of the **Inventories** list, or on its page, select **More actions**, then **Copy**, and enter a name; the copy opens. The copy has the same owner and everything the inventory holds now: its variables and gateway, its hosts and groups with their variables, and the credentials and gateways set on them. Its sources come along with what they last synced; the copy's next sync updates it, and the original stays as it is. Schedules, permissions, and notifications stay with the original. Copying needs edit on the owner and use on the credentials, gateways, projects, and execution environments the inventory uses. The audit log records the copy as one entry instead of an entry for each host.
+
 ## Sync from a source
 
 Open the inventory's **Sources** tab. Add a project-backed source by selecting a project and a file, directory, or inventory plugin configuration from it. Select the execution environment and any credentials the plugin needs.
