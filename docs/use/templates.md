@@ -145,6 +145,12 @@ Jobs of the same template run one after another, so a schedule and a launch by h
 
 How many jobs run at a time in total depends on the [worker](/administration/operate#set-how-many-jobs-run-at-a-time).
 
+## Keep facts between jobs
+
+*Since Glodrik 0.2.3.* With **Fact cache** on (the default), the template's jobs get the facts that earlier jobs gathered on their hosts, and store what they gather, including facts set with `ansible.builtin.set_fact` and `cacheable: true`. A play with `gather_facts: false` can then use the facts of its hosts and of other hosts in the inventory. Facts are given to jobs for 4 hours after they were gathered, unless an administrator changed **Facts given to jobs for** in **Settings**; older ones stay on the host's page. Turn **Fact cache** off for a template whose jobs should neither get nor store facts.
+
+Each host's **Facts** tab shows its facts and what jobs changed in them: see [Inventories](/use/inventories#see-a-hosts-facts).
+
 ## Check changes and past runs
 
 Use a host limit to try changes on a small set of hosts first. Verify the target names, credentials, and Git revision on the resulting [job](/use/jobs).
