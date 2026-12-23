@@ -151,6 +151,10 @@ How many jobs run at a time in total depends on the [worker](/administration/ope
 
 Each host's **Facts** tab shows its facts and what jobs changed in them: see [Inventories](/use/inventories#see-a-hosts-facts).
 
+## Run commands
+
+*Since Glodrik 0.2.3.* Every team has a template named **Run commands** for ping, setup, command, or shell on hosts you choose, started from the inventory pages: see [Run commands on hosts](/use/inventories#run-commands-on-hosts).
+
 ## Check changes and past runs
 
 Use a host limit to try changes on a small set of hosts first. Verify the target names, credentials, and Git revision on the resulting [job](/use/jobs).

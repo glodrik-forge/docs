@@ -28,6 +28,19 @@ A source can disable the hosts it reports, such as stopped virtual machines: see
 
 To make the next job gather the facts again, select **Clear facts**; this needs edit on the inventory. The changes stay.
 
+## Run commands on hosts
+
+*Since Glodrik 0.2.3.* To run a single module on hosts without writing a playbook, select **Run commands**. It's on every inventory, host, and group page, in every row of the **Inventories** list and of the **Hosts** and **Groups** tabs, and above these lists. Above the **Hosts** and **Groups** tabs it runs on the rows you select, or on all hosts if you select none. The launch opens with the inventory and the limit filled in; you can change both. Then choose the module:
+
+- **ping** checks that Glodrik reaches the hosts and can run modules there.
+- **setup** gathers facts and shows them. Enter names or patterns, such as `ansible_distribution*`, to gather only those; leave it empty for all.
+- **command** runs the command you enter, without a shell.
+- **shell** runs the command you enter in the host's shell, with pipes and variables.
+
+The job shows each host's output. To run commands on several inventories, select them in the **Inventories** list and select **Run commands**: you answer once, and each inventory gets a job of its own. With none selected, you choose the inventory in the launch.
+
+Run commands is a template that every team has. You need run on it, which operators have, and run or use on the inventory. If several teams' Run commands can run on an inventory, such as one the organization owns, the launch asks which team's to use. That team's settings apply: edit its **Run commands** template to set a machine credential, an execution environment, become, or more prompts, such as the credential. Its name, project, playbook, and survey come with Glodrik and can't be changed, and it can't be copied or deleted.
+
 ## Copy an inventory
 
 *Since Glodrik 0.2.3.* In the inventory's row of the **Inventories** list, or on its page, select **More actions**, then **Copy**, and enter a name; the copy opens. The copy has the same owner and everything the inventory holds now: its variables and gateway, its hosts and groups with their variables, and the credentials and gateways set on them. Its sources come along with what they last synced; the copy's next sync updates it, and the original stays as it is. Schedules, permissions, and notifications stay with the original. Copying needs edit on the owner and use on the credentials, gateways, projects, and execution environments the inventory uses. The audit log records the copy as one entry instead of an entry for each host.
