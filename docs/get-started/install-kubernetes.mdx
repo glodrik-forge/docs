@@ -257,7 +257,9 @@ Read the [release notes](/release-notes) and back up first. Then upgrade with th
 helm upgrade glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --version <version> -f values.yaml
 ```
 
-The first API to start brings the database up to date; the others wait for it. Workers get jobs only from an API of their own version: running jobs finish on the old workers, and new jobs wait for an updated one.
+The first API to start brings the database up to date; the others wait for it.
+
+From version 0.3.0, the pods of the previous release and the new one work side by side while Kubernetes replaces them: workers of the previous release keep getting jobs, and the features new in the update wait until every API and worker runs it. Meanwhile the Topology page names the update under way. An API host that's gone for good can be forgotten there, so its version no longer holds the new features back. Workers older than the previous release get no jobs until they're updated. The [release notes](/release-notes) say when all parts must be updated together, as from 0.2.2 to 0.3.0.
 
 ### Show the maintenance page
 
