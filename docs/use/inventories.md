@@ -39,7 +39,7 @@ To make the next job gather the facts again, select **Clear facts**; this needs 
 
 The job shows each host's output. To run commands on several inventories, select them in the **Inventories** list and select **Run commands**: you answer once, and each inventory gets a job of its own. With none selected, you choose the inventory in the launch.
 
-Run commands is a template that every team has. You need run on it, which operators have, and run or use on the inventory. If several teams' Run commands can run on an inventory, such as one the organization owns, the launch asks which team's to use. That team's settings apply: edit its **Run commands** template to set a machine credential, an execution environment, become, or more prompts, such as the credential. Its name, project, playbook, and survey come with Glodrik and can't be changed, and it can't be copied or deleted.
+Run commands is a template that every team has. You need run on it, which operators have, and run or use on the inventory. If several teams' Run commands can run on an inventory, such as one the organization owns, the launch asks which team's to use. That team's settings apply: edit its **Run commands** template to set a machine credential, an execution environment, become, or more prompts, such as the credential. Its name, project, playbook, and survey come with Glodrik and can't be changed, and it can't be copied or deleted. To keep a team's operators from running it, [remove Run](/concepts/access#remove-permissions) from them on the template.
 
 ## Copy an inventory
 
