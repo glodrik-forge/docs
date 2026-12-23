@@ -20,6 +20,14 @@ Jobs leave a disabled host out, as if it weren't in the inventory, also from its
 
 A source can disable the hosts it reports, such as stopped virtual machines: see [Disable hosts from a source](#disable-hosts-from-a-source).
 
+## See a host's facts
+
+*Since Glodrik 0.2.3.* A host's **Facts** tab shows the facts that the last job of a template with the [fact cache](/use/templates#keep-facts-between-jobs) gathered: when and by which job, a summary such as the operating system, CPUs, memory, and IP addresses, and all facts to browse and search by name or value. **Expired** means they're older than the time set in **Settings**, so jobs don't get them anymore.
+
+**Changes** lists what jobs changed in the facts, newest first, for the last 50 changes. Facts that change on every run, such as the time, free memory, uptime, and the environment of Ansible's session, are left out. Values the job output masks are masked here too.
+
+To make the next job gather the facts again, select **Clear facts**; this needs edit on the inventory. The changes stay.
+
 ## Copy an inventory
 
 *Since Glodrik 0.2.3.* In the inventory's row of the **Inventories** list, or on its page, select **More actions**, then **Copy**, and enter a name; the copy opens. The copy has the same owner and everything the inventory holds now: its variables and gateway, its hosts and groups with their variables, and the credentials and gateways set on them. Its sources come along with what they last synced; the copy's next sync updates it, and the original stays as it is. Schedules, permissions, and notifications stay with the original. Copying needs edit on the owner and use on the credentials, gateways, projects, and execution environments the inventory uses. The audit log records the copy as one entry instead of an entry for each host.

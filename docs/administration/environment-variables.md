@@ -28,6 +28,7 @@ From version 0.2.1, secrets can also come from files, such as those a container 
 | `GLODRIK_WORKER_OFFLINE_SECONDS` | A worker without a heartbeat for this long is offline and gets no new jobs, default 60. |
 | `GLODRIK_NO_WORKER_TIMEOUT_SECONDS` | A job that no worker could take for this long ends with an error, default 3600. 0 waits forever. |
 | `GLODRIK_HOST_REQUEST_URL` | From version 0.2.3: where hosts send [host requests](/use/templates#let-hosts-request-runs), the proxy's host request port, for example `https://glodrik.example.com:8444`. |
+| `GLODRIK_FACT_CACHE_HOURS` | From version 0.2.3: how long jobs of templates with the [fact cache](/use/templates#keep-facts-between-jobs) get a host's facts after they were gathered, default 4. 0 gives them always. |
 | `GLODRIK_TEST_RUN_MAX_MB` | The largest compressed upload of a CLI test run, default 50. |
 | `GLODRIK_LIBRARY_MAX_MB` | The largest collection tarball published or uploaded to the [Library](/use/library), default 100. |
 | `GLODRIK_MASK_PATTERNS` | Python regular expressions, one per line, that workers mask in job output in addition to the built-in detectors. With a group, only the group's text is masked. At most 50. |

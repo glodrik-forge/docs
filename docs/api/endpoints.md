@@ -19,6 +19,7 @@ Paths are relative to the instance's base URL. Use the same instance's `/api/doc
 | List templates and launch one | `GET /api/templates`, `POST /api/templates/{id}/launch` |
 | See which machine credentials ask for secrets at a launch or relaunch | `POST /api/templates/{id}/asked-credentials` with the launch's choices, `GET /api/jobs/{id}/asked-credentials` |
 | Launch or relaunch with secrets asked at launch | `POST /api/templates/{id}/launch` or `POST /api/jobs/{id}/relaunch` with `{"credential_secrets": {"<credential id>": {"password": "<value>"}}}` |
+| Read or clear a host's facts, and what jobs changed in them | `GET` or `DELETE /api/inventories/{id}/hosts/{id}/facts`, `GET /api/inventories/{id}/hosts/{id}/fact-changes` |
 | Launch a template by webhook, with its webhook secret | `POST /api/webhooks/templates/{id}` with `Authorization: Bearer <secret>` |
 | Request a run of a template on a host, from the host, on the host request port | `POST /api/host-requests/templates/{id}` with `{"host": "<name>"}` and the host's token or client certificate |
 | Make a host's host request token, shown once | `POST /api/inventories/{id}/hosts/{id}/host-request-token` |
