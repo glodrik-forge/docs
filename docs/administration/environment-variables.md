@@ -42,7 +42,7 @@ From version 0.2.1, secrets can also come from files, such as those a container 
 | Variable | Setting |
 | --- | --- |
 | `GLODRIK_DATABASE_URL` | The PostgreSQL database, `postgresql+psycopg://…`. |
-| `GLODRIK_VALKEY_URL` | Valkey, `redis://:<password>@host:port/0`. |
+| `GLODRIK_VALKEY_URL` | Valkey, `redis://:<password>@host:port/0` (`rediss://` with TLS). From version 0.2.3 also with Sentinel, `valkey+sentinel://:<password>@host:port,host:port/<primary name>/0` (`valkeys+sentinel://` with TLS, port 26379 by default). The Sentinels get the same password, unless `?sentinel_password=` sets theirs, empty for none. |
 | `GLODRIK_SECRET_KEY` | 32 bytes, base64. Encrypts stored credentials. Without it, they can't be read: keep it with your backups. |
 | `GLODRIK_WORKER_TOKEN` | The token workers use, at least 32 characters. |
 | `GLODRIK_HOST_REQUEST_SECRET` | From version 0.2.3: what the proxy's host request port adds to each request, at least 32 characters. Without it, [host requests](/use/templates#let-hosts-request-runs) are refused. The installer and the Helm chart generate it. |

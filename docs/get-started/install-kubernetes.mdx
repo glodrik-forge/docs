@@ -139,7 +139,7 @@ Instead of a volume, the Library's collections can go to an S3-compatible bucket
 
 Run two or more of each, and use an external PostgreSQL with failover, such as CloudNativePG. The chart's own PostgreSQL is a single instance.
 
-Valkey is a single instance: the chart's own, which Kubernetes starts again if it fails, or an external one at one address.
+The chart's own Valkey is a single instance, which Kubernetes starts again if it fails. For failover, use an external Valkey with Sentinel: from version 0.2.3, Glodrik asks the Sentinels for the primary, and again after a failover.
 
 ```yaml
 url: https://glodrik.example.com
@@ -167,7 +167,7 @@ library:
 | Value | Meaning |
 |---|---|
 | `postgresql.enabled`, `.existingSecret` | `false`, and a Secret in Glodrik's namespace with the key `database-url`: `postgresql+psycopg://user:password@host:5432/glodrik?sslmode=verify-full` |
-| `valkey.enabled`, `.existingSecret` | `false`, and a Secret with the key `valkey-url` (`rediss://...`), in both namespaces |
+| `valkey.enabled`, `.existingSecret` | `false`, and a Secret with the key `valkey-url`, in both namespaces: `rediss://:password@host:6379/0` for one Valkey, `valkeys+sentinel://:password@sentinel-1,sentinel-2,sentinel-3/mymaster` with Sentinel |
 
 Keep the Library in a bucket or on a `ReadWriteMany` volume.
 
