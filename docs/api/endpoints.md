@@ -17,6 +17,7 @@ Paths are relative to the instance's base URL. Use the same instance's `/api/doc
 | Sync an inventory source | `POST /api/inventories/{inventory_id}/sources/{source_id}/sync` |
 | List available execution environments | `GET /api/execution-environments` |
 | List templates and launch one | `GET /api/templates`, `POST /api/templates/{id}/launch` |
+| Run commands on hosts with a team's Run commands | `GET /api/templates?built_in=run_commands&team={id}`, then `POST /api/templates/{id}/launch` with `{"inventory_id": "<id>", "limit": "web1", "survey": {"run_module": "shell", "run_arguments": "uptime"}}` (`run_module`: `ping`, `setup` with `run_filter`, `command` or `shell`) |
 | See which machine credentials ask for secrets at a launch or relaunch | `POST /api/templates/{id}/asked-credentials` with the launch's choices, `GET /api/jobs/{id}/asked-credentials` |
 | Launch or relaunch with secrets asked at launch | `POST /api/templates/{id}/launch` or `POST /api/jobs/{id}/relaunch` with `{"credential_secrets": {"<credential id>": {"password": "<value>"}}}` |
 | Read or clear a host's facts, and what jobs changed in them | `GET` or `DELETE /api/inventories/{id}/hosts/{id}/facts`, `GET /api/inventories/{id}/hosts/{id}/fact-changes` |
