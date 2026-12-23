@@ -18,6 +18,10 @@ Launching needs run on the template. Choosing a credential, inventory, or execut
 
 A schedule of the template can make the same choices. A relaunch reuses the job's choices, its run options included; force handlers and become come from the template. If the template no longer prompts for one of them, launch the template anew.
 
+*Since Glodrik 0.2.3.* With the inventory's speech bubble filled, the template's **Inventory** may be **None: chosen at launch**. Each launch and schedule then chooses one. Webhooks and host requests launch with the template's own inventory, so they need one, and the **Variables** tab has no hosts to show without it.
+
+If the job's machine credentials [ask for secrets at launch](/use/credentials#ask-for-secrets-at-launch), the launch dialog has a **Secrets** step for them, and a relaunch asks for them again.
+
 ## Run options
 
 *Since Glodrik 0.2.3.* A template sets these options of `ansible-playbook` for its jobs. Left empty or off, Ansible's default applies.

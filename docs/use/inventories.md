@@ -38,6 +38,12 @@ From a source or set by hand, `ansible_connection` can be `ssh`, `psrp` or `winr
 
 Use **Sync after the project** on a project-backed source to pick up project changes automatically or **Update on launch** to refresh before a job, subject to the source's cache setting. An inventory can also [schedule source syncs](/use/schedules).
 
+### Read another branch, limit the hosts
+
+*Since Glodrik 0.2.3.* If the project allows a branch per template, a project-backed source can read its own **Branch, tag or commit**. Each sync of the source then syncs that branch first and reads the commit fetched, as a template with its own branch does. **Sync after the project** isn't offered then, as the project's own syncs are of its branch.
+
+Under **Sync behavior**, **Limit** keeps only the hosts that match a pattern, as Ansible's `--limit` takes it, such as `webservers:!web3`; the sync removes the other hosts the source held. **Verbosity** shows more of what ansible-inventory and the plugin do in the sync's output, as `-v` to `-vvvvv`.
+
 ### Disable hosts from a source
 
 *Since Glodrik 0.2.3.* Under **Sync behavior**, set **Enabled variable** to a host variable that the source reports, such as `status`, or a path into one, such as `runtime.powerState`. Set **Enabled value** to the value that means enabled, such as `running` or `poweredOn`. Without a value, a true value means enabled: `true`, `yes`, `on`, or a number other than 0.
