@@ -28,6 +28,8 @@ Paths are relative to the instance's base URL. Use the same instance's `/api/doc
 | Make a host's host request token, shown once | `POST /api/inventories/{id}/hosts/{id}/host-request-token` |
 | Set how hosts prove who they are for a template's host requests | `PATCH /api/templates/{id}/host-requests` |
 | Validate a survey definition | `POST /api/surveys/check` |
+| See Glodrik's version and level (the oldest release among its hosts, whose features all of them have) | `GET /api/about`; every answer names the version in `X-Glodrik-Version` |
+| Forget an API host that's gone for good, during a rolling update | `DELETE /api/api-hosts/{name}` (the names are in `GET /api/topology`'s `hosts`) |
 | Turn a template's survey on or off | `PATCH /api/templates/{id}` with `{"survey_enabled": false}` |
 | Set or remove defaults of a survey's password questions | `PATCH /api/templates/{id}/survey/password-defaults` with `{"defaults": {"<variable>": "<value>"}}`, `null` removes one |
 | Query job history | `GET /api/job-runs` |
