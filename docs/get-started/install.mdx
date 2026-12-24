@@ -240,7 +240,7 @@ If the load balancer passes connections on as TCP with the PROXY protocol instea
 
 ## Let hosts request runs
 
-From version 0.2.3. Hosts of your inventories, such as laptops, can [ask for runs of templates](/use/templates#let-hosts-request-runs) on a port of their own, which serves nothing else. Open it with `glodrik_host_request_port`, and limit who may connect with `glodrik_host_request_sources` (empty: everyone):
+From version 0.3.0. Hosts of your inventories, such as laptops, can [ask for runs of templates](/use/templates#let-hosts-request-runs) on a port of their own, which serves nothing else. Open it with `glodrik_host_request_port`, and limit who may connect with `glodrik_host_request_sources` (empty: everyone):
 
 ```yaml
 glodrik_host_request_port: 8444

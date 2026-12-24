@@ -14,4 +14,4 @@ A notification can disclose task names, hostnames, and failure output to recipie
 
 ## Copy a notifier
 
-*Since Glodrik 0.2.3.* In the notifier's row of the **Notifications** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, settings, recipients, and webhook URL. Copying needs permission to edit the notifier, as its webhook URL goes along. The copy isn't attached anywhere yet: attach it where it should send.
+*Since Glodrik 0.3.0.* In the notifier's row of the **Notifications** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, settings, recipients, and webhook URL. Copying needs permission to edit the notifier, as its webhook URL goes along. The copy isn't attached anywhere yet: attach it where it should send.

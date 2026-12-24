@@ -18,13 +18,13 @@ Launching needs run on the template. Choosing a credential, inventory, or execut
 
 A schedule of the template can make the same choices. A relaunch reuses the job's choices, its run options included; force handlers and become come from the template. If the template no longer prompts for one of them, launch the template anew.
 
-*Since Glodrik 0.2.3.* With the inventory's speech bubble filled, the template's **Inventory** may be **None: chosen at launch**. Each launch and schedule then chooses one. Webhooks and host requests launch with the template's own inventory, so they need one, and the **Variables** tab has no hosts to show without it.
+*Since Glodrik 0.3.0.* With the inventory's speech bubble filled, the template's **Inventory** may be **None: chosen at launch**. Each launch and schedule then chooses one. Webhooks and host requests launch with the template's own inventory, so they need one, and the **Variables** tab has no hosts to show without it.
 
 If the job's machine credentials [ask for secrets at launch](/use/credentials#ask-for-secrets-at-launch), the launch dialog has a **Secrets** step for them, and a relaunch asks for them again.
 
 ## Run options
 
-*Since Glodrik 0.2.3.* A template sets these options of `ansible-playbook` for its jobs. Left empty or off, Ansible's default applies.
+*Since Glodrik 0.3.0.* A template sets these options of `ansible-playbook` for its jobs. Left empty or off, Ansible's default applies.
 
 | Option | What it does |
 |---|---|
@@ -44,11 +44,11 @@ Diff mode and higher verbosity show more of what the playbook handles. Glodrik m
 
 ## Copy a template
 
-*Since Glodrik 0.2.3.* In the template's row of the **Templates** list, or on its page, select **More actions**, then **Copy**. Enter a name and choose a folder of the same team; the copy opens. The copy has the template's settings, prompts, and survey, and the defaults of the survey's password questions if you may edit the template. Its schedules, permissions, and notifications stay with the original. Copying needs edit on the chosen folder and use on the project, inventory, and credentials, as creating the template would.
+*Since Glodrik 0.3.0.* In the template's row of the **Templates** list, or on its page, select **More actions**, then **Copy**. Enter a name and choose a folder of the same team; the copy opens. The copy has the template's settings, prompts, and survey, and the defaults of the survey's password questions if you may edit the template. Its schedules, permissions, and notifications stay with the original. Copying needs edit on the chosen folder and use on the project, inventory, and credentials, as creating the template would.
 
 ## Launch by webhook
 
-*Since Glodrik 0.2.3.* Other systems and git servers can launch a template by calling its webhook. Select **Enable webhooks** in the template's settings. Then, on its **Permissions** tab, under **Webhook secrets**, select **New secret**: name it after the system that uses it and choose its **Source**. Enter the payload URL and the secret at that system; the secret isn't shown again. Each system gets its own secret, so one template can be launched by GitLab and by Satellite. Calls are refused while the webhook is off or the template has no secret. Turning it on needs edit on the template, making secrets needs admin.
+*Since Glodrik 0.3.0.* Other systems and git servers can launch a template by calling its webhook. Select **Enable webhooks** in the template's settings. Then, on its **Permissions** tab, under **Webhook secrets**, select **New secret**: name it after the system that uses it and choose its **Source**. Enter the payload URL and the secret at that system; the secret isn't shown again. Each system gets its own secret, so one template can be launched by GitLab and by Satellite. Calls are refused while the webhook is off or the template has no secret. Turning it on needs edit on the template, making secrets needs admin.
 
 A webhook job runs for the template's team, shown as **Runs as**, not with a user's rights: it keeps working when the person who set it up leaves. Prompts other than the survey and extra variables aren't asked. The job's page shows that a webhook launched it, and with which secret. A copy of the template keeps **Enable webhooks** but not the secrets.
 
@@ -82,7 +82,7 @@ For a git server's secret, choose a source control credential under **Report res
 
 ## Let hosts request runs
 
-*Since Glodrik 0.2.3.* A host of the template's inventory can ask for a run of the template on itself, for example a laptop that comes online, or a machine at a branch office with a changing address. Glodrik doesn't need to know where the host is, or dynamic DNS for it: it can connect to the address the host reports. Hosts send their requests to a port of their own, which serves nothing else, so only their networks need to reach it. Your administrator opens it at [installation](/get-started/install#let-hosts-request-runs).
+*Since Glodrik 0.3.0.* A host of the template's inventory can ask for a run of the template on itself, for example a laptop that comes online, or a machine at a branch office with a changing address. Glodrik doesn't need to know where the host is, or dynamic DNS for it: it can connect to the address the host reports. Hosts send their requests to a port of their own, which serves nothing else, so only their networks need to reach it. Your administrator opens it at [installation](/get-started/install#let-hosts-request-runs).
 
 1. In the template's settings, select **Allow host requests** and save.
 2. On the template's **Permissions** tab, under **Host requests**, select **Edit**. Choosing how hosts prove who they are needs admin on the template, as webhook secrets do.
@@ -147,13 +147,13 @@ How many jobs run at a time in total depends on the [worker](/administration/ope
 
 ## Keep facts between jobs
 
-*Since Glodrik 0.2.3.* With **Fact cache** on (the default), the template's jobs get the facts that earlier jobs gathered on their hosts, and store what they gather, including facts set with `ansible.builtin.set_fact` and `cacheable: true`. A play with `gather_facts: false` can then use the facts of its hosts and of other hosts in the inventory. Facts are given to jobs for 4 hours after they were gathered, unless an administrator changed **Facts given to jobs for** in **Settings**; older ones stay on the host's page. Turn **Fact cache** off for a template whose jobs should neither get nor store facts.
+*Since Glodrik 0.3.0.* With **Fact cache** on (the default), the template's jobs get the facts that earlier jobs gathered on their hosts, and store what they gather, including facts set with `ansible.builtin.set_fact` and `cacheable: true`. A play with `gather_facts: false` can then use the facts of its hosts and of other hosts in the inventory. Facts are given to jobs for 4 hours after they were gathered, unless an administrator changed **Facts given to jobs for** in **Settings**; older ones stay on the host's page. Turn **Fact cache** off for a template whose jobs should neither get nor store facts.
 
 Each host's **Facts** tab shows its facts and what jobs changed in them: see [Inventories](/use/inventories#see-a-hosts-facts).
 
 ## Run commands
 
-*Since Glodrik 0.2.3.* Every team has a template named **Run commands** for ping, setup, command, or shell on hosts you choose, started from the inventory pages: see [Run commands on hosts](/use/inventories#run-commands-on-hosts).
+*Since Glodrik 0.3.0.* Every team has a template named **Run commands** for ping, setup, command, or shell on hosts you choose, started from the inventory pages: see [Run commands on hosts](/use/inventories#run-commands-on-hosts).
 
 ## Check changes and past runs
 

@@ -23,7 +23,7 @@ Glodrik masks known secrets in job output. Use Ansible's `no_log: true` on tasks
 
 ## Ask for secrets at launch
 
-*Since Glodrik 0.2.3.* A machine credential's password, become password and key passphrase each have **Prompt on launch**. With it checked, Glodrik doesn't store that secret: whoever launches a job that uses the credential enters it, and a stored value is removed when you save.
+*Since Glodrik 0.3.0.* A machine credential's password, become password and key passphrase each have **Prompt on launch**. With it checked, Glodrik doesn't store that secret: whoever launches a job that uses the credential enters it, and a stored value is removed when you save.
 
 A job may use the credentials of its inventory's hosts and groups, and the one for hosts without their own, from the template or a default. The launch dialog's **Secrets** step asks for every secret those credentials ask at launch, also for hosts outside the limit, because a playbook may delegate to them. The job keeps what was entered, encrypted, until it ends; a relaunch asks again.
 
@@ -31,4 +31,4 @@ Schedules, webhooks, host requests and CLI test runs can't enter secrets, so the
 
 ## Copy a credential
 
-*Since Glodrik 0.2.3.* In the credential's row of the **Credentials** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, settings, and stored secrets, which you don't see or enter again. Copying needs permission to edit the credential, as its secrets go along. The copy's secrets stay with its server: if you change its URL to another server, enter them again.
+*Since Glodrik 0.3.0.* In the credential's row of the **Credentials** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, settings, and stored secrets, which you don't see or enter again. Copying needs permission to edit the credential, as its secrets go along. The copy's secrets stay with its server: if you change its URL to another server, enter them again.

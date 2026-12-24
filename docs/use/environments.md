@@ -30,4 +30,4 @@ Use an immutable image reference when you need repeatable runs. To diagnose a fa
 
 ## Copy an execution environment
 
-*Since Glodrik 0.2.3.* In the environment's row of the **Environments** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, image, pull policy, and registry credential, for example to try a newer image tag beside the one in use. A copy of the built-in environment is an ordinary one that Glodrik doesn't update.
+*Since Glodrik 0.3.0.* In the environment's row of the **Environments** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, image, pull policy, and registry credential, for example to try a newer image tag beside the one in use. A copy of the built-in environment is an ordinary one that Glodrik doesn't update.
