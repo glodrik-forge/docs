@@ -14,7 +14,7 @@ description: Manage hosts, groups, variables, and synchronized inventory sources
 
 ## Disable a host
 
-*Since Glodrik 0.2.3.* Switch a host off to keep it out of jobs without removing it, for example while it's in maintenance. Use the **Enabled** switch in its row of the **Hosts** tab, on its page, or on its form. To switch several at once, select their rows, then select **Enable** or **Disable**. Sourced hosts can be switched off too, and stay off through their source's syncs.
+*Since Glodrik 0.3.0.* Switch a host off to keep it out of jobs without removing it, for example while it's in maintenance. Use the **Enabled** switch in its row of the **Hosts** tab, on its page, or on its form. To switch several at once, select their rows, then select **Enable** or **Disable**. Sourced hosts can be switched off too, and stay off through their source's syncs.
 
 Jobs leave a disabled host out, as if it weren't in the inventory, also from its groups. It keeps its variables, groups, and past results, and the inventory's page counts the disabled hosts. A launch whose delegate hosts name a disabled host is refused.
 
@@ -22,7 +22,7 @@ A source can disable the hosts it reports, such as stopped virtual machines: see
 
 ## See a host's facts
 
-*Since Glodrik 0.2.3.* A host's **Facts** tab shows the facts that the last job of a template with the [fact cache](/use/templates#keep-facts-between-jobs) gathered: when and by which job, a summary such as the operating system, CPUs, memory, and IP addresses, and all facts to browse and search by name or value. **Expired** means they're older than the time set in **Settings**, so jobs don't get them anymore.
+*Since Glodrik 0.3.0.* A host's **Facts** tab shows the facts that the last job of a template with the [fact cache](/use/templates#keep-facts-between-jobs) gathered: when and by which job, a summary such as the operating system, CPUs, memory, and IP addresses, and all facts to browse and search by name or value. **Expired** means they're older than the time set in **Settings**, so jobs don't get them anymore.
 
 **Changes** lists what jobs changed in the facts, newest first, for the last 50 changes. Facts that change on every run, such as the time, free memory, uptime, and the environment of Ansible's session, are left out. Values the job output masks are masked here too.
 
@@ -30,7 +30,7 @@ To make the next job gather the facts again, select **Clear facts**; this needs 
 
 ## Run commands on hosts
 
-*Since Glodrik 0.2.3.* To run a single module on hosts without writing a playbook, select **Run commands**. It's on every inventory, host, and group page, in every row of the **Inventories** list and of the **Hosts** and **Groups** tabs, and above these lists. Above the **Hosts** and **Groups** tabs it runs on the rows you select, or on all hosts if you select none. The launch opens with the inventory and the limit filled in; you can change both. Then choose the module:
+*Since Glodrik 0.3.0.* To run a single module on hosts without writing a playbook, select **Run commands**. It's on every inventory, host, and group page, in every row of the **Inventories** list and of the **Hosts** and **Groups** tabs, and above these lists. Above the **Hosts** and **Groups** tabs it runs on the rows you select, or on all hosts if you select none. The launch opens with the inventory and the limit filled in; you can change both. Then choose the module:
 
 - **ping** checks that Glodrik reaches the hosts and can run modules there.
 - **setup** gathers facts and shows them. Enter names or patterns, such as `ansible_distribution*`, to gather only those; leave it empty for all.
@@ -43,7 +43,7 @@ Run commands is a template that every team has. You need run on it, which operat
 
 ## Copy an inventory
 
-*Since Glodrik 0.2.3.* In the inventory's row of the **Inventories** list, or on its page, select **More actions**, then **Copy**, and enter a name; the copy opens. The copy has the same owner and everything the inventory holds now: its variables and gateway, its hosts and groups with their variables, and the credentials and gateways set on them. Its sources come along with what they last synced; the copy's next sync updates it, and the original stays as it is. Schedules, permissions, and notifications stay with the original. Copying needs edit on the owner and use on the credentials, gateways, projects, and execution environments the inventory uses. The audit log records the copy as one entry instead of an entry for each host.
+*Since Glodrik 0.3.0.* In the inventory's row of the **Inventories** list, or on its page, select **More actions**, then **Copy**, and enter a name; the copy opens. The copy has the same owner and everything the inventory holds now: its variables and gateway, its hosts and groups with their variables, and the credentials and gateways set on them. Its sources come along with what they last synced; the copy's next sync updates it, and the original stays as it is. Schedules, permissions, and notifications stay with the original. Copying needs edit on the owner and use on the credentials, gateways, projects, and execution environments the inventory uses. The audit log records the copy as one entry instead of an entry for each host.
 
 ## Sync from a source
 
@@ -61,12 +61,12 @@ Use **Sync after the project** on a project-backed source to pick up project cha
 
 ### Read another branch, limit the hosts
 
-*Since Glodrik 0.2.3.* If the project allows a branch per template, a project-backed source can read its own **Branch, tag or commit**. Each sync of the source then syncs that branch first and reads the commit fetched, as a template with its own branch does. **Sync after the project** isn't offered then, as the project's own syncs are of its branch.
+*Since Glodrik 0.3.0.* If the project allows a branch per template, a project-backed source can read its own **Branch, tag or commit**. Each sync of the source then syncs that branch first and reads the commit fetched, as a template with its own branch does. **Sync after the project** isn't offered then, as the project's own syncs are of its branch.
 
 Under **Sync behavior**, **Limit** keeps only the hosts that match a pattern, as Ansible's `--limit` takes it, such as `webservers:!web3`; the sync removes the other hosts the source held. **Verbosity** shows more of what ansible-inventory and the plugin do in the sync's output, as `-v` to `-vvvvv`.
 
 ### Disable hosts from a source
 
-*Since Glodrik 0.2.3.* Under **Sync behavior**, set **Enabled variable** to a host variable that the source reports, such as `status`, or a path into one, such as `runtime.powerState`. Set **Enabled value** to the value that means enabled, such as `running` or `poweredOn`. Without a value, a true value means enabled: `true`, `yes`, `on`, or a number other than 0.
+*Since Glodrik 0.3.0.* Under **Sync behavior**, set **Enabled variable** to a host variable that the source reports, such as `status`, or a path into one, such as `runtime.powerState`. Set **Enabled value** to the value that means enabled, such as `running` or `poweredOn`. Without a value, a true value means enabled: `true`, `yes`, `on`, or a number other than 0.
 
 Hosts whose variable has another value are disabled while the source reports them so; their **Enabled** column shows which source. A host without the variable stays enabled. The hand switch can't turn such a host on: change the source's enabled variable instead. A change to either field applies at once to what the source last synced.

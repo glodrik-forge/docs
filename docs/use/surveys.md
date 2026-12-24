@@ -55,10 +55,10 @@ Hidden questions contribute no survey answer. Visible answers override template 
 
 ## Defaults for passwords
 
-*Since Glodrik 0.2.3.* A password question can have a default, so the person launching doesn't need to know the password. Select **Edit survey**, then the question, and enter it in **Default answer** in the **Visual** view; it's saved with the survey. Glodrik stores it encrypted and never shows it again: the field stays empty, and its question's details on the **Survey** tab say **Set**. Leave the field empty to keep the default, enter another to replace it, or select **Remove default**. A launch that leaves the question empty gets the default, and an answer wins over it. Schedules, webhooks, and host requests that don't answer the question get it too. Setting one needs edit on the template.
+*Since Glodrik 0.3.0.* A password question can have a default, so the person launching doesn't need to know the password. Select **Edit survey**, then the question, and enter it in **Default answer** in the **Visual** view; it's saved with the survey. Glodrik stores it encrypted and never shows it again: the field stays empty, and its question's details on the **Survey** tab say **Set**. Leave the field empty to keep the default, enter another to replace it, or select **Remove default**. A launch that leaves the question empty gets the default, and an answer wins over it. Schedules, webhooks, and host requests that don't answer the question get it too. Setting one needs edit on the template.
 
 Saving the survey without the question removes its default.
 
 ## Turn a survey off
 
-*Since Glodrik 0.2.3.* The **Survey enabled** switch on the **Survey** tab turns the survey off without deleting it. While it's off, launches, schedules, webhooks, and host requests don't ask it, and an API launch that sends answers is refused. Schedules keep their answers for when it's on again. Turning it on or off needs edit on the template.
+*Since Glodrik 0.3.0.* The **Survey enabled** switch on the **Survey** tab turns the survey off without deleting it. While it's off, launches, schedules, webhooks, and host requests don't ask it, and an API launch that sends answers is refused. Schedules keep their answers for when it's on again. Turning it on or off needs edit on the template.

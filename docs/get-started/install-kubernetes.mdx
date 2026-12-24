@@ -114,7 +114,7 @@ worker:
 | `expose.type` | `route` on OpenShift, else `ingress` | `route`, `ingress`, or `none` to expose the Service `glodrik-proxy` (HTTP, port 8080) yourself |
 | `expose.ingress.className`, `.annotations`, `.tlsSecret` | | The Ingress. Without a TLS Secret, the controller's default certificate |
 | `expose.route.annotations` | a timeout of 10 minutes | The Route's annotations |
-| `hostRequests.enabled`, `.url`, `.tlsSecret` | off | From version 0.2.3: [host requests](/use/templates#let-hosts-request-runs) at `url`, with the certificate and key in the Secret `tlsSecret`. The proxy ends their TLS itself, for the hosts' client certificates |
+| `hostRequests.enabled`, `.url`, `.tlsSecret` | off | From version 0.3.0: [host requests](/use/templates#let-hosts-request-runs) at `url`, with the certificate and key in the Secret `tlsSecret`. The proxy ends their TLS itself, for the hosts' client certificates |
 | `hostRequests.expose` | `route` on OpenShift, else `loadbalancer` | `route` (a passthrough Route for the host of `url`), `loadbalancer` (the Service `glodrik-host-requests` as a LoadBalancer), or `none` to expose that Service (port 8443) yourself |
 | `hostRequests.sourceRanges` | | With `loadbalancer`: the addresses (CIDR) that may connect |
 | `networkPolicies` | `true` | The network policies |
@@ -139,7 +139,7 @@ Instead of a volume, the Library's collections can go to an S3-compatible bucket
 
 Run two or more of each, and use an external PostgreSQL with failover, such as CloudNativePG. The chart's own PostgreSQL is a single instance.
 
-The chart's own Valkey is a single instance, which Kubernetes starts again if it fails. For failover, use an external Valkey with Sentinel: from version 0.2.3, Glodrik asks the Sentinels for the primary, and again after a failover.
+The chart's own Valkey is a single instance, which Kubernetes starts again if it fails. For failover, use an external Valkey with Sentinel: from version 0.3.0, Glodrik asks the Sentinels for the primary, and again after a failover.
 
 ```yaml
 url: https://glodrik.example.com

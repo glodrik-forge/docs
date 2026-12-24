@@ -49,7 +49,7 @@ A job doesn't start if its worker can't reach a gateway the job's hosts use. It 
 
 ## Copy a gateway
 
-*Since Glodrik 0.2.3.* In the gateway's row under **Topology → Gateways**, select **More actions**, then **Copy**, and enter a name. The copy has the same address, port, and **Reached through**, or a group's members, and its form opens to change them.
+*Since Glodrik 0.3.0.* In the gateway's row under **Topology → Gateways**, select **More actions**, then **Copy**, and enter a name. The copy has the same address, port, and **Reached through**, or a group's members, and its form opens to change them.
 
 ## Use a gateway group
 

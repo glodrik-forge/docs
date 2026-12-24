@@ -14,7 +14,7 @@ The organization switcher scopes the web UI to the organization you are working 
 
 ## Remove permissions
 
-*Since Glodrik 0.2.3.* To change permissions for a user or group, open the resource’s **Permissions** view and select **Edit** in their row. Leave the permissions they should keep checked. To revoke all permissions, select **Remove** in the row’s three-dot menu.
+*Since Glodrik 0.3.0.* To change permissions for a user or group, open the resource’s **Permissions** view and select **Edit** in their row. Leave the permissions they should keep checked. To revoke all permissions, select **Remove** in the row’s three-dot menu.
 
 A removal applies to the resource and everything below it. The row lists the permissions they still have, or shows **No permissions**. To re-enable permissions, check them again in **Edit**. If the inherited role is gone, **Use inherited permissions** clears the local restriction. To change a restriction set on a parent resource, open that resource’s **Permissions** view.
 

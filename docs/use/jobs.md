@@ -22,4 +22,4 @@ Cancel a queued or running job if you need to stop it. Cancellation does not und
 
 Select **Launch again** on the job's page. For a Git project, choose **Same commit** to run the job's own revision again, or the latest commit. The job's limit, variables, survey answers, and prompt choices are reused. CLI test runs and externally reported runs have their own launch behavior. See [CLI test runs](/cli/test-runs) and [externally reported runs](/collection/reported-runs).
 
-*Since Glodrik 0.2.3.* When hosts failed or were unreachable, **Launch again** also offers **Failed hosts only**, with their names. The new job runs only on those hosts: their names become its limit. That works even if the template doesn't prompt for the limit, as it only narrows the job's own run.
+*Since Glodrik 0.3.0.* When hosts failed or were unreachable, **Launch again** also offers **Failed hosts only**, with their names. The new job runs only on those hosts: their names become its limit. That works even if the template doesn't prompt for the limit, as it only narrows the job's own run.

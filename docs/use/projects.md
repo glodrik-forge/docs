@@ -28,4 +28,4 @@ Check the sync job's output and the project's last successful revision. Check th
 
 ## Copy a project
 
-*Since Glodrik 0.2.3.* In the project's row of the **Projects** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, repository or path, and settings, and a Git copy syncs once, as a new project does. Its webhook secrets, schedules, permissions, and notifications stay with the original.
+*Since Glodrik 0.3.0.* In the project's row of the **Projects** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, repository or path, and settings, and a Git copy syncs once, as a new project does. Its webhook secrets, schedules, permissions, and notifications stay with the original.
