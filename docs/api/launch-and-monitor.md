@@ -30,4 +30,4 @@ curl --fail-with-body --no-buffer \
 
 Replace `JOB_ID` with the ID returned at launch. Each `job_event` has a counter as its event ID. The stream ends with an `end` event carrying the job status and exit code. Resume with `Last-Event-ID` or `after`.
 
-Use `POST /api/jobs/{id}/cancel` to request cancellation. When the job supports relaunch, use `POST /api/jobs/{id}/relaunch` with `{"revision":"same"}` or `{"revision":"latest"}` to choose its revision.
+Use `POST /api/jobs/{id}/cancel` to request cancellation. When the job supports relaunch, use `POST /api/jobs/{id}/relaunch` with `{"revision":"same"}` or `{"revision":"latest"}` to choose its revision. Add `"hosts":"failed"` to run only on the hosts that failed or were unreachable (since Glodrik 0.3.0).

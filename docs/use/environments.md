@@ -27,3 +27,7 @@ The organization's default has to belong to the organization itself, not to a te
 | Never | Uses an image already present on that worker. Provision it on every eligible worker. |
 
 Use an immutable image reference when you need repeatable runs. To diagnose a failed pull, check the exact image reference, registry credential, and worker network access. The environment's **Workers** section shows which workers have the image and whether their digest matches the inspected image.
+
+## Copy an execution environment
+
+*Since Glodrik 0.3.0.* In the environment's row of the **Environments** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, image, pull policy, and registry credential, for example to try a newer image tag beside the one in use. A copy of the built-in environment is an ordinary one that Glodrik doesn't update.
