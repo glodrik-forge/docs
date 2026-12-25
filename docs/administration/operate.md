@@ -72,6 +72,8 @@ podman secret rm $(podman secret ls -q --filter name=glodrik-)
 rm -rf ~/.config/glodrik ~/.local/share/glodrik ~/.config/glodrikctl.conf
 ```
 
+On several machines, also remove the volume `glodrik-sentinel` where it exists. The database's own machine has no proxy socket and fewer volumes and networks: errors about those are harmless.
+
 With Docker:
 
 ```sh

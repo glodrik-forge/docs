@@ -4,5 +4,5 @@ import { defineMeta } from "blume";
 
 export default defineMeta({
   title: "Get started",
-  pages: ["index", "install", "install-kubernetes", "first-job"],
+  pages: ["index", "install", "install-several-machines", "install-kubernetes", "first-job"],
 });

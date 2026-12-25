@@ -7,7 +7,7 @@ The installer uses the images of its own release.
 
 See [Architecture](/concepts/architecture) for a diagram of what the installer runs.
 
-For a Kubernetes or OpenShift cluster, see [Install on Kubernetes or OpenShift](/get-started/install-kubernetes).
+For several machines behind a load balancer, see [Install on several machines](/get-started/install-several-machines). For a Kubernetes or OpenShift cluster, see [Install on Kubernetes or OpenShift](/get-started/install-kubernetes).
 
 ## Prepare the host
 
@@ -237,6 +237,8 @@ glodrik_proxy_trusted: [192.0.2.10, 192.0.2.11]
 ```
 
 If the load balancer passes connections on as TCP with the PROXY protocol instead, so that TLS ends at Glodrik, also set `glodrik_proxy_protocol: true`. Glodrik's port then accepts only connections that start with the PROXY protocol, so browsers can no longer open it directly.
+
+To run Glodrik on several machines behind the load balancer, see [Install on several machines](/get-started/install-several-machines).
 
 ## Let hosts request runs
 
