@@ -1,9 +1,11 @@
 ---
-title: Install a worker in another network
-description: Put a worker on a machine of its own, such as in a DMZ, that connects to Glodrik.
+title: Install a worker on its own machine
+description: Run jobs on a machine of its own, in another network such as a DMZ or beside Glodrik.
 ---
 
 From version 0.3.0. The installer puts a worker on a machine of its own, to run the jobs of a [worker zone](/administration/worker-zones) such as a DMZ. The worker connects to Glodrik, and Glodrik never connects to the worker.
+
+Without a zone, the worker runs jobs beside the ones on the Glodrik machines: see [Machines for jobs only](/get-started/choose-a-setup#machines-for-jobs-only). Leave out `glodrik_worker_zone` then.
 
 ## Open the firewall
 

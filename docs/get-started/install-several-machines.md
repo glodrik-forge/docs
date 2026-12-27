@@ -6,6 +6,7 @@ description: Run Glodrik on two or more machines behind a load balancer, and upd
 From version 0.3.0. The installer puts Glodrik on several machines with Podman or Docker, the same way as [on one](/get-started/install). Users reach them through a load balancer, which takes a machine out while it's down or being updated.
 
 - **Each Glodrik machine** runs the proxy, web UI, API and worker, and a Valkey and a Sentinel for the job queue. One Valkey is the primary, the others are its replicas. When the primary's machine goes down, the Sentinels make another one the primary.
+- **Jobs** go to the least busy worker. After each project sync, the worker that ran it sends the commit to the API, so the workers on all machines can run the project's jobs, also when that one is down.
 - **PostgreSQL** is either your own, ideally with failover, or the installer's on a machine in the group `glodrik_database`. That can be one of the Glodrik machines or one of its own. The installer's PostgreSQL runs on one machine only, without failover.
 - **With two Glodrik machines**, the job queue's failover needs a third Sentinel: the database's machine runs it, so that machine must be one of its own. Alternatively, use an external Valkey.
 
