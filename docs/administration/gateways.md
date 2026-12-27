@@ -29,7 +29,7 @@ With another firewall, allow inbound TCP 2222 from the Glodrik host only.
 ## Register and test it
 
 1. Without the installer's registration, in **Topology → Gateways**, choose **New gateway**. Enter a name, the owner, the gateway's address as the workers reach it, and port `2222`. If the workers reach this gateway only through another one, choose that one under **Reached through**.
-2. Assign it in the inventory where the target host's connection is configured.
+2. Assign it in the inventory where the target host's connection is configured, or set it in an inventory source with [`glodrik_gateway`](/use/inventories#credentials-and-gateways-from-a-source).
 3. Launch a test limited to one host and inspect its output.
 
 ## Watch its state
