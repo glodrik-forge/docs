@@ -7,7 +7,7 @@ description: Manage hosts, groups, variables, and synchronized inventory sources
 
 1. Open **Inventories → New inventory**, choose the owner, and save it.
 2. Open **Hosts** to add targets. Give each host a stable inventory name and set its connection address if different. A host without a port uses its group's or credential's, else the connection's default, such as 22 for SSH.
-3. Use **Groups** to organize hosts and share variables. Select applicable machine credentials and gateways for your hosts. A host uses its own gateway, else its groups', else the inventory's: set that under **Edit → Connection → Gateway** for hosts that all go through the same gateway or [gateway group](/administration/gateways#use-a-gateway-group).
+3. Use **Groups** to organize hosts and share variables. Select applicable machine credentials and gateways for your hosts. A host uses its own gateway, else its groups', else the inventory's: set that under **Edit → Connection → Gateway** for hosts that all go through the same gateway or [gateway group](/administration/gateways#use-a-gateway-group). Hosts in a network where only Glodrik can be reached from get a [worker zone](/administration/worker-zones) the same way.
 4. Check the effective variables for a host or group before a launch. Review where a value came from when the same key appears at several levels.
 
 [![The Production inventory shows host addresses, their NetBox source, and their last job results.](/media/screenshots/inventory.webp)](/media/screenshots/inventory.webp)
@@ -76,9 +76,9 @@ glodrik_gateway: DMZ gateways
 glodrik_credential: Windows admin
 ```
 
-`glodrik_gateway` names a gateway or [gateway group](/administration/gateways#use-a-gateway-group), `glodrik_credential` a machine credential. Each sync looks the names up among what the inventory's owner may use: its team's own first, then those shared with the team, then the organization's. They're fields, not variables: jobs don't see them. A name that isn't found, or that two credentials share at the same level, is a warning in the sync's output, and that host or group gets nothing from it. In the source's `group_vars/all`, they apply to the whole inventory, as Ansible reads `all`.
+`glodrik_gateway` names a gateway or [gateway group](/administration/gateways#use-a-gateway-group), `glodrik_credential` a machine credential, and `glodrik_zone` a [worker zone](/administration/worker-zones#set-hosts-to-a-zone). Each sync looks the credential and gateway names up among what the inventory's owner may use: its team's own first, then those shared with the team, then the organization's; zones are everyone's. They're fields, not variables: jobs don't see them. A name that isn't found, or that two credentials share at the same level, is a warning in the sync's output, and that host or group gets nothing from it. In the source's `group_vars/all`, they apply to the whole inventory, as Ansible reads `all`.
 
-A source's value beats the one set by hand in the UI. The host's or group's page shows which source set it, and its form shows the field greyed out. The value set by hand comes back when the source no longer sets one. Hand-made hosts, groups and inventory variables can't hold the two names: use the fields.
+A source's value beats the one set by hand in the UI. The host's or group's page shows which source set it, and its form shows the field greyed out. The value set by hand comes back when the source no longer sets one. Hand-made hosts, groups and inventory variables can't hold these names: use the fields.
 
 For sources without your own files, such as NetBox, set **Machine credential** and **Gateway** under the source's **Connection**: they apply to the hosts it reports that get none from themselves or their groups. A host's credential and gateway come from the first that sets one: the host, its groups, its sources' **Connection**, the inventory, then for a credential the template's or a default. The template's **Variables** tab shows which one a host gets and where it comes from.
 
