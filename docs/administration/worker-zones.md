@@ -17,14 +17,14 @@ If your firewall allows connections from Glodrik's network into the DMZ, use a g
 ## Set up a zone
 
 1. In **Topology → Zones**, choose **New zone**, enter a name such as `dmz` and a description, and choose **Add zone**.
-2. Set up a worker in that network with `GLODRIK_WORKER_ZONE=dmz`. It registers with its first heartbeat and shows the zone in **Topology → Workers**. A worker naming a zone that doesn't exist yet makes it.
+2. [Install a worker](/get-started/install-worker) on a machine in that network, with `glodrik_worker_zone: dmz`. It registers with its first heartbeat and shows the zone in **Topology → Workers**. A worker naming a zone that doesn't exist yet makes it.
 3. Set the zone on the hosts there, as described below.
 
-The zone's worker reaches the API (`GLODRIK_API_URL`) and Valkey (`GLODRIK_VALKEY_URL`), as every worker does. A worker in a zone runs only that zone's jobs; the workers without a zone run only the jobs of the main zone. If no worker of a zone is online, its jobs wait: the job's page says `no online worker in zone dmz`.
+The zone's worker connects to Glodrik's worker port and to Valkey; Glodrik never connects to it. A worker in a zone runs only that zone's jobs; the workers without a zone run only the jobs of the main zone. If no worker of a zone is online, its jobs wait: the job's page says `no online worker in zone dmz`.
 
 The zone's worker needs no access to your git servers and copies no clones from other workers. It gets each job's project commit from the API: the worker that synced the commit sends it to the API when the first job in a zone needs it, and the job waits until then (`waiting for commit … for the zone's workers`). The API keeps these copies in the Library's storage and removes them with the commit retention (`GLODRIK_COMMIT_RETENTION_DAYS`, see [environment variables](/administration/environment-variables)).
 
-You can rename a zone, but its workers must set the new name in `GLODRIK_WORKER_ZONE`: with the old one, their next heartbeat makes the old zone again. You can delete a zone only when no worker is in it and nothing is set to it.
+You can rename a zone, but its workers must get the new name (`glodrik_worker_zone`, then run the playbook): with the old one, their next heartbeat makes the old zone again. You can delete a zone only when no worker is in it and nothing is set to it.
 
 ## Set hosts to a zone
 
