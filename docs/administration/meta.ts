@@ -4,5 +4,5 @@ import { defineMeta } from "blume";
 
 export default defineMeta({
   title: "Administration",
-  pages: ["index", "operate", "troubleshooting", "backup-and-upgrade", "single-sign-on", "gateways", "notification-destinations", "environment-variables"],
+  pages: ["index", "operate", "troubleshooting", "backup-and-upgrade", "single-sign-on", "gateways", "worker-zones", "notification-destinations", "environment-variables"],
 });

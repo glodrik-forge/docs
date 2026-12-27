@@ -3,7 +3,7 @@ title: Set up an SSH gateway
 description: Reach inventory hosts that workers cannot access directly.
 ---
 
-Put the gateway on a Linux host that can reach the target hosts over SSH or, for [Windows](/use/windows), WinRM, not on the Glodrik host: Glodrik's containers can't reach their own host's address. The installer sets it up: in the inventory you installed Glodrik with, uncomment the group `glodrik_gateways`, replace `gateway.example.com` with the host's address, and run the playbook again.
+If only the other network may open connections to Glodrik's, use a [worker zone](/administration/worker-zones) instead. Put the gateway on a Linux host that can reach the target hosts over SSH or, for [Windows](/use/windows), WinRM, not on the Glodrik host: Glodrik's containers can't reach their own host's address. The installer sets it up: in the inventory you installed Glodrik with, uncomment the group `glodrik_gateways`, replace `gateway.example.com` with the host's address, and run the playbook again.
 
 ```sh
 ansible-playbook -i inventory.yml playbook.yml
