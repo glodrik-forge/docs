@@ -113,6 +113,7 @@ Open these ports in the firewalls between the machines. Where firewalld or ufw i
 | Workers or gateways | Hosts | 22, or 5986 for Windows | Always |
 | Workers | Container registry | 443 | Always |
 | Workers without a zone | Git servers | 443 or 22 | Git projects |
+| Workers | Glodrik machines, workers on other machines, gateways | 22 (SSH) | [Updates from the UI](/administration/backup-and-upgrade#update-from-the-ui) |
 | Hosts | Glodrik | `glodrik_host_request_port` | [Host requests](/get-started/install#let-hosts-request-runs) |
 
 Glodrik never opens a connection to a worker. Workers on other machines never connect to PostgreSQL.
