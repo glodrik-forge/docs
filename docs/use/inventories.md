@@ -65,6 +65,23 @@ Use **Sync after the project** on a project-backed source to pick up project cha
 
 Under **Sync behavior**, **Limit** keeps only the hosts that match a pattern, as Ansible's `--limit` takes it, such as `webservers:!web3`; the sync removes the other hosts the source held. **Verbosity** shows more of what ansible-inventory and the plugin do in the sync's output, as `-v` to `-vvvvv`.
 
+### Credentials and gateways from a source
+
+*Since Glodrik 0.3.0.* A source can set a host's or group's machine credential and gateway by name, so they stay with the host when it leaves the source and comes back:
+
+```yaml
+# host_vars/web1.yml
+glodrik_gateway: DMZ gateways
+# group_vars/windows.yml
+glodrik_credential: Windows admin
+```
+
+`glodrik_gateway` names a gateway or [gateway group](/administration/gateways#use-a-gateway-group), `glodrik_credential` a machine credential. Each sync looks the names up among what the inventory's owner may use: its team's own first, then those shared with the team, then the organization's. They're fields, not variables: jobs don't see them. A name that isn't found, or that two credentials share at the same level, is a warning in the sync's output, and that host or group gets nothing from it. In the source's `group_vars/all`, they apply to the whole inventory, as Ansible reads `all`.
+
+A source's value beats the one set by hand in the UI. The host's or group's page shows which source set it, and its form shows the field greyed out. The value set by hand comes back when the source no longer sets one. Hand-made hosts, groups and inventory variables can't hold the two names: use the fields.
+
+For sources without your own files, such as NetBox, set **Machine credential** and **Gateway** under the source's **Connection**: they apply to the hosts it reports that get none from themselves or their groups. A host's credential and gateway come from the first that sets one: the host, its groups, its sources' **Connection**, the inventory, then for a credential the template's or a default. The template's **Variables** tab shows which one a host gets and where it comes from.
+
 ### Disable hosts from a source
 
 *Since Glodrik 0.3.0.* Under **Sync behavior**, set **Enabled variable** to a host variable that the source reports, such as `status`, or a path into one, such as `runtime.powerState`. Set **Enabled value** to the value that means enabled, such as `running` or `poweredOn`. Without a value, a true value means enabled: `true`, `yes`, `on`, or a number other than 0.
