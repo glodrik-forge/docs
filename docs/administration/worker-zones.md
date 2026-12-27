@@ -12,7 +12,7 @@ description: Reach hosts in a DMZ or another network with a gateway or a worker 
 | Hosts of several networks in one job | Yes | No: a job runs in one zone |
 | Use it when | Glodrik's network may connect into the other network | Only the other network may connect to Glodrik's |
 
-If your firewall allows connections from Glodrik's network into the DMZ, use a gateway or a [gateway group](/administration/gateways#use-a-gateway-group) in the DMZ. If it allows connections only from the DMZ to Glodrik's network, use a worker zone.
+If your firewall allows connections from Glodrik's network into the DMZ, use a gateway or a [gateway group](/administration/gateways#use-a-gateway-group) in the DMZ. If it allows connections only from the DMZ to Glodrik's network, use a worker zone. [Choose a setup](/get-started/choose-a-setup#connections) lists the ports.
 
 ## Set up a zone
 
@@ -22,7 +22,7 @@ If your firewall allows connections from Glodrik's network into the DMZ, use a g
 
 The zone's worker connects to Glodrik's worker port and to Valkey; Glodrik never connects to it. A worker in a zone runs only that zone's jobs; the workers without a zone run only the jobs of the main zone. If no worker of a zone is online, its jobs wait: the job's page says `no online worker in zone dmz`.
 
-The zone's worker needs no access to your git servers and copies no clones from other workers. It gets each job's project commit from the API: the worker that synced the commit sends it to the API when the first job in a zone needs it, and the job waits until then (`waiting for commit … for the zone's workers`). The API keeps these copies in the Library's storage and removes them with the commit retention (`GLODRIK_COMMIT_RETENTION_DAYS`, see [environment variables](/administration/environment-variables)).
+The zone's worker needs no access to your git servers and copies no clones from other workers. It gets each job's project commit from the API: the worker that synced the commit sends it to the API when the first job in a zone needs it, and the job waits until then (`waiting for commit … for the zone's workers`). With several workers in the main zone, it's usually there already. The API keeps these copies in the Library's storage and removes them with the commit retention (`GLODRIK_COMMIT_RETENTION_DAYS`, see [environment variables](/administration/environment-variables)).
 
 You can rename a zone, but its workers must get the new name (`glodrik_worker_zone`, then run the playbook): with the old one, their next heartbeat makes the old zone again. You can delete a zone only when no worker is in it and nothing is set to it.
 
