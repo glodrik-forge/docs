@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 680" width="640" height="680" role="img" aria-labelledby="title description">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 720" width="960" height="720" role="img" aria-labelledby="title description">
   <title id="title">Single-host Glodrik architecture</title>
-  <desc id="description">Browsers and CLI clients reach the API through the HTTPS proxy and web frontend. The API stores data in PostgreSQL and exchanges work and events with the worker through Valkey. For each job, the worker starts an execution environment and, when the job connects to hosts, a connection broker. The broker holds the machine credentials and opens the connections to the inventory hosts, directly or through a gateway; Ansible in the execution environment only uses them.</desc>
+  <desc id="description">Browsers, CLI clients and webhooks reach the API over HTTPS through the proxy and web frontend; inventory hosts send host requests through the proxy too. The API connects to PostgreSQL, Valkey, the identity provider, mail and chat services and Git servers. The worker connects to Valkey too, which carries jobs and events between it and the API. The worker connects to the API on the same host over HTTP to fetch job specifications and report back, and reaches Git servers, Galaxy servers, container registries and inventory APIs for syncs and image pulls. For each job, the worker starts an execution environment and, when the job connects to hosts, a connection broker. The execution environment installs collections from the Library through the proxy and uses the broker's connections. The broker holds the machine credentials and connects to the inventory hosts over SSH or WinRM, directly or through an SSH gateway on port 2222.</desc>
   <style>
     svg {
       --canvas: #f7f9fa;
@@ -41,45 +41,70 @@
     </marker>
   </defs>
 
-  <rect class="canvas" width="640" height="680" rx="12"/>
-  <rect class="host" x="16" y="106" width="608" height="462" rx="12"/>
-  <text class="detail" x="34" y="138">Glodrik host · rootless Podman</text>
+  <rect class="canvas" width="960" height="720" rx="12"/>
+  <rect class="host" x="46" y="106" width="640" height="484" rx="12"/>
+  <text class="detail" x="64" y="574">Glodrik host · rootless Podman</text>
 
   <g class="arrow" marker-end="url(#arrow)">
-    <path d="M320 66v90"/>
-    <path d="M320 211v32"/>
-    <path d="M402 268h43" marker-start="url(#arrow)"/>
-    <path d="M238 268H195" marker-start="url(#arrow)"/>
-    <path d="M116 294v32h204v28" marker-start="url(#arrow)"/>
-    <path d="M320 409v35H175v40"/>
-    <path d="M320 444h148v40"/>
-    <path d="M322 511h11"/>
-    <path d="M468 538v70"/>
+    <path d="M366 67v89"/>
+    <path d="M375 677H24V140h276v16"/>
+    <path d="M366 211v31"/>
+    <path d="M430 243v-16h285"/>
+    <path d="M284 268h-58"/>
+    <path d="M448 268h58"/>
+    <path d="M366 354v-28H146v-30"/>
+    <path d="M410 355v-59"/>
+    <path d="M448 382h267"/>
+    <path d="M366 409v35H215v39"/>
+    <path d="M366 444h154v39"/>
+    <path d="M78 511H62V184h140"/>
+    <path d="M352 511h22"/>
+    <path d="M665 511h50"/>
+    <path d="M520 538v111"/>
+    <path d="M830 550v127H666"/>
+  </g>
+
+  <g class="detail">
+    <text x="376" y="100">HTTPS</text>
+    <text x="62" y="132">Host requests</text>
+    <text x="72" y="360">Library</text>
+    <text x="420" y="332">HTTP, same host</text>
+    <text x="582" y="372" text-anchor="middle">Syncs, image pulls</text>
+    <text x="215" y="432" text-anchor="middle">Starts for each job</text>
+    <text x="530" y="625">SSH, WinRM</text>
   </g>
 
   <g text-anchor="middle">
-    <rect class="node" x="190" y="13" width="260" height="54" rx="8"/>
-    <text class="label" x="320" y="48">Browser and CLI</text>
-    <text class="detail" x="376" y="92">HTTPS</text>
+    <rect class="node" x="196" y="13" width="340" height="54" rx="8"/>
+    <text class="label" x="366" y="48">Browsers, CLI, webhooks</text>
 
-    <rect class="node" x="157" y="157" width="326" height="54" rx="8"/>
-    <text class="label" x="320" y="192">Proxy and web frontend</text>
-    <rect class="node" x="238" y="243" width="164" height="52" rx="8"/>
-    <text class="label" x="320" y="276">API</text>
-    <rect class="node" x="37" y="243" width="158" height="52" rx="8"/>
-    <text class="label" x="116" y="276">Valkey</text>
-    <rect class="node" x="445" y="243" width="158" height="52" rx="8"/>
-    <text class="label" x="524" y="276">PostgreSQL</text>
-    <rect class="node" x="238" y="355" width="164" height="54" rx="8"/>
-    <text class="label" x="320" y="390">Worker</text>
-    <text class="detail" x="175" y="432">Starts for each job</text>
-    <rect class="node runtime" x="28" y="484" width="294" height="54" rx="8"/>
-    <text class="label" x="175" y="519">Execution environment</text>
-    <rect class="node runtime" x="333" y="484" width="270" height="54" rx="8"/>
-    <text class="label" x="468" y="519">Connection broker</text>
+    <rect class="node" x="203" y="157" width="326" height="54" rx="8"/>
+    <text class="label" x="366" y="192">Proxy and web frontend</text>
+    <rect class="node" x="284" y="243" width="164" height="52" rx="8"/>
+    <text class="label" x="366" y="276">API</text>
+    <rect class="node" x="67" y="243" width="158" height="52" rx="8"/>
+    <text class="label" x="146" y="276">Valkey</text>
+    <rect class="node" x="507" y="243" width="158" height="52" rx="8"/>
+    <text class="label" x="586" y="276">PostgreSQL</text>
+    <rect class="node" x="284" y="355" width="164" height="54" rx="8"/>
+    <text class="label" x="366" y="390">Worker</text>
+    <rect class="node runtime" x="78" y="484" width="274" height="54" rx="8"/>
+    <text class="label" x="215" y="519">Execution environment</text>
+    <rect class="node runtime" x="375" y="484" width="290" height="54" rx="8"/>
+    <text class="label" x="520" y="519">Connection broker</text>
 
-    <text class="detail" x="345" y="596">Direct or via gateway</text>
-    <rect class="node" x="333" y="609" width="270" height="54" rx="8"/>
-    <text class="label" x="468" y="644">Inventory hosts</text>
+    <rect class="node" x="716" y="188" width="228" height="78" rx="8"/>
+    <text class="label" x="830" y="220">Identity provider</text>
+    <text class="detail" x="830" y="249">Mail, chat, Git status</text>
+    <rect class="node" x="716" y="332" width="228" height="100" rx="8"/>
+    <text class="label" x="830" y="364">Git and Galaxy</text>
+    <text class="detail" x="830" y="393">Registries,</text>
+    <text class="detail" x="830" y="417">inventory APIs</text>
+    <rect class="node" x="716" y="472" width="228" height="78" rx="8"/>
+    <text class="label" x="830" y="504">SSH gateway</text>
+    <text class="detail" x="830" y="533">Port 2222</text>
+
+    <rect class="node" x="375" y="650" width="290" height="54" rx="8"/>
+    <text class="label" x="520" y="685">Inventory hosts</text>
   </g>
 </svg>
