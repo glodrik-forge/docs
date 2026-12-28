@@ -26,6 +26,8 @@ When **Install requirements** is enabled, Glodrik looks for `collections/require
 
 Check the sync job's output and the project's last successful revision. Check the repository URL, branch, and credential first. For private certificate authorities, Git proxies, submodules, or Git LFS, review **Connection settings** (proxy and certificate authority) and **Advanced Git options** (submodules and LFS), and confirm the worker can reach every required source.
 
+From version 0.3.0, the sync's last task, **List the playbooks' tags**, names the playbooks whose tags couldn't be listed, with Ansible's reason, such as a role that only the job's execution environment has. The sync still succeeds and you can run these playbooks, but Glodrik doesn't suggest their tags.
+
 ## Copy a project
 
 *Since Glodrik 0.3.0.* In the project's row of the **Projects** list, or on its page, select **More actions**, then **Copy**, and enter a name. The copy has the same owner, repository or path, and settings, and a Git copy syncs once, as a new project does. Its webhook secrets, schedules, permissions, and notifications stay with the original.
