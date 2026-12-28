@@ -167,6 +167,7 @@ library:
 | Value | Meaning |
 |---|---|
 | `postgresql.enabled`, `.existingSecret` | `false`, and a Secret in Glodrik's namespace with the key `database-url`: `postgresql+psycopg://user:password@host:5432/glodrik?sslmode=verify-full` |
+| `postgresql.ca` | From version 0.3.0: the CA (PEM) that signed the external PostgreSQL's certificate, for `sslmode=verify-full` |
 | `valkey.enabled`, `.existingSecret` | `false`, and a Secret with the key `valkey-url`, in both namespaces: `rediss://:password@host:6379/0` for one Valkey, `valkeys+sentinel://:password@sentinel-1,sentinel-2,sentinel-3/mymaster` with Sentinel |
 
 Keep the Library in a bucket or on a `ReadWriteMany` volume.
