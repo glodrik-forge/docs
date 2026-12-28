@@ -97,9 +97,44 @@ For releases that keep the same PostgreSQL major version, download and unpack th
 ansible-playbook -i inventory.yml playbook.yml
 ```
 
-The playbook pulls the release's images ([mirror or import them](/get-started/install#install-without-internet-access) first without internet access) and regenerates the deployment configuration, preserving `ca` and `tls`. It restarts Glodrik only if an image, a setting, or the database version changed; a running job finishes first. From 0.2.1, a maintenance page is shown meanwhile. Gateways in the inventory are updated too. An installer older than the installed Glodrik stops before it changes anything, as the database can't go back. If a run stops on its way, the next one finishes the restart. Record any local service-file customizations before updating. Check the [release notes](/release-notes), then verify the instance with [service status and logs](/administration/operate).
+The playbook pulls the release's images ([mirror or import them](/get-started/install#install-without-internet-access) first without internet access) and regenerates the deployment configuration, preserving `ca` and `tls`. It restarts Glodrik only if an image, a setting, or the database version changed; running jobs get 5 minutes to finish and are then stopped. From 0.2.1, a maintenance page is shown meanwhile. Gateways in the inventory are updated too. An installer older than the installed Glodrik stops before it changes anything, as the database can't go back. If a run stops on its way, the next one finishes the restart. Record any local service-file customizations before updating. Check the [release notes](/release-notes), then verify the instance with [service status and logs](/administration/operate).
 
 On several machines, the playbook updates one machine after the other while the others keep Glodrik running: see [Install on several machines](/get-started/install-several-machines#update).
+
+### Update from the UI
+
+From version 0.3.0, a system administrator can update an installation on several machines in **Topology → Machines**, without the installer's machine. A worker connects to the machine to update over SSH and runs the new release's installer there, so Glodrik keeps running on the others.
+
+You still need the installer for:
+
+- the machine with the database
+- the machine that runs Glodrik, if it's the only one
+- the only worker of a [worker zone](/administration/worker-zones)
+- a machine whose image or version variables are set in the inventory, or that the installer runs on itself
+
+The **Machines** tab names the reason for each. It's shown once the installer of 0.3.0 or newer has run on all machines.
+
+#### Prepare it
+
+1. Allow SSH from the workers to the machines.
+2. In **Templates**, open **Update Glodrik** in the team **Glodrik**, which only system administrators see. Set its credential to a [machine credential](/use/credentials) whose user may use sudo, as the installer's does. If a machine needs another one, set it on its host in the inventory **Glodrik machines**.
+
+#### Update the machines
+
+1. [Back up](#back-up) and read the [release notes](/release-notes).
+2. In **Topology → Machines**, choose **Update** for one machine, or **Update all**.
+3. Choose the version. Glodrik looks for new ones once a day; **Check for updates** looks at once. A release works beside the previous minor version only, so don't skip one.
+4. Start the update. The machines are updated in this order: Glodrik, other workers, gateways. Each one has a job with the installer's output.
+
+An update ends at the first machine that fails, and the others keep their version. Fix the cause and update again: the next run finishes what is left. **Stop after this machine** ends an update early.
+
+Jobs running on the machine get 5 minutes to finish and are then stopped. A gateway is updated once no job uses it, or after 5 minutes at the latest; jobs using it then fail. In a [gateway group](/administration/gateways), new jobs use another gateway meanwhile.
+
+To update at night, add a [schedule](/use/schedules) to the template **Update Glodrik**. Its limit names the machines, and its survey the version, such as the newest of the installed minor version.
+
+#### After a change of the inventory
+
+Updates from the UI use the settings of the installer's last run, which each machine keeps in `/etc/glodrik-installer`, readable by root only. After a change of the inventory, run the playbook.
 
 ### Upgrade from Glodrik 0.1.0 to 0.2.0
 

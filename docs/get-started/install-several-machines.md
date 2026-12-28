@@ -84,12 +84,14 @@ backend glodrik
 
 Updates go one machine at a time. Meanwhile, the other machines keep Glodrik running.
 
-- Run the playbook with the new release's installer, as in [Back up, restore, and update](/administration/backup-and-upgrade). It updates the database's machine first, then each Glodrik machine. On each one, it shows the maintenance page, lets running jobs finish, and starts the new release. The first updated machine updates the database.
+- Run the playbook with the new release's installer, as in [Back up, restore, and update](/administration/backup-and-upgrade). It updates the database's machine first, then each Glodrik machine. On each one, it shows the maintenance page, gives running jobs 5 minutes to finish, and starts the new release. The first updated machine updates the database.
 - To update one machine per run, such as one a day, limit the run to it:
 
   ```sh
   ansible-playbook playbook.yml --limit glodrik-2.example.com
   ```
+
+- Later releases can also be installed [from the UI](/administration/backup-and-upgrade#update-from-the-ui), except on the database's machine.
 
 Until all machines run the new release, Glodrik works with the features of the oldest one. Features new in the update show as unavailable until then, and the **Topology** page names the update under way. Workers of the previous release keep running jobs.
 
