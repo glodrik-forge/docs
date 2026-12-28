@@ -7,8 +7,9 @@ description: Create a repeatable launch configuration for a playbook.
 2. Select the project and playbook, the inventory, and keep the [default execution environment](/use/environments#default-execution-environment) or choose another one that has the required dependencies. If the playbook is missing, verify that the project has synced and that you are looking at the intended branch.
 3. Set the limit: the hosts or groups to run on, or `all` for every host of the inventory. Add extra variables or Vault credentials if needed. Choose the job type (**Run** or **Check**) and, under **Run options**, set [tags and other options](#run-options) of `ansible-playbook` if the jobs need them.
 4. Select the speech bubble beside each setting the person launching may change, such as the limit or the inventory. A filled bubble means prompt on launch; the count at the top shows how many there are, and selecting it outlines them.
-5. Save. To collect answers from the person launching, add a [survey](/use/surveys) on the template's **Survey** tab.
-6. Open the template and select **Launch**. Change the prompted settings, answer the survey, review the inputs, then follow the job's output.
+5. Select **Preview launch** to see the launch dialog the form's settings make, before you save. *Since Glodrik 0.3.0.*
+6. Save. To collect answers from the person launching, add a [survey](/use/surveys) on the template's **Survey** tab.
+7. Open the template and select **Launch**. Change the prompted settings, answer the survey, review the inputs, then follow the job's output.
 
 ## Prompt on launch
 
@@ -21,6 +22,8 @@ A schedule of the template can make the same choices. A relaunch reuses the job'
 *Since Glodrik 0.3.0.* With the inventory's speech bubble filled, the template's **Inventory** may be **None: chosen at launch**. Each launch and schedule then chooses one. Webhooks and host requests launch with the template's own inventory, so they need one, and the **Variables** tab has no hosts to show without it.
 
 If the job's machine credentials [ask for secrets at launch](/use/credentials#ask-for-secrets-at-launch), the launch dialog has a **Secrets** step for them, and a relaunch asks for them again.
+
+**Preview launch** opens this dialog without launching or saving anything: in the template's form with the values you just entered, on the **Survey** tab, and in the survey editor. It asks for the same prompts, survey questions, and secrets as a launch. You can change values and answers to see how the dialog reacts.
 
 ## Run options
 

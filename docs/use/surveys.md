@@ -3,7 +3,7 @@ title: Surveys
 description: Ask for launch inputs and use earlier answers to show related questions.
 ---
 
-Open a template's **Survey** tab. The map shows visibility conditions and the list gives you an ordered view of questions. Select **Edit survey** to change the survey. **Visual** and **YAML** edit the same draft. Use **Preview launch** to test branches without starting a job.
+Open a template's **Survey** tab. The map shows visibility conditions and the list gives you an ordered view of questions. Select **Edit survey** to change the survey. **Visual** and **YAML** edit the same draft. Use **Preview launch** to test branches without starting a job; it also shows the template's [prompts](/use/templates#prompt-on-launch).
 
 In the **Demo Deployment** survey, choosing production reveals the **Production** section. Other environments go straight to **Rollout**. The rollout strategy also controls whether the survey asks how many servers to update per batch.
 
