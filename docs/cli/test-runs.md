@@ -53,4 +53,18 @@ timeout = 1800
 roles_path = ["tests/roles"]
 ```
 
+## Hosts that can't be reached
+
+From version 0.3.0. Before the playbook starts, Glodrik connects to the hosts it matches. The output names the ones that fail:
+
+```text
+Glodrik can't connect to 2 of 5 hosts:
+  db1 (192.0.2.13:22, credential Linux root, gateway DMZ): no connection after 30s
+  web2 (192.0.2.12:22, credential Linux root): root@192.0.2.12: Permission denied (publickey,password).
+```
+
+Check the host's address, the credential and the gateway in the inventory. The playbook runs anyway, as it may create the hosts first. This can delay its start by up to a minute.
+
+## Follow the run
+
 Follow output in the terminal. Press Ctrl+C once to request cancellation. Find the run in Glodrik with **External** and **Test run** labels. Test runs cannot be relaunched or send notifications, and Glodrik removes the uploaded copy when the run ends.
