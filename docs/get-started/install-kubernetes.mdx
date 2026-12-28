@@ -134,6 +134,13 @@ Instead of a volume, the Library's collections can go to an S3-compatible bucket
 
 Run two or more of each, and use an external PostgreSQL with failover, such as CloudNativePG. The chart's own PostgreSQL is a single instance.
 
+Glodrik's user in an external PostgreSQL must own the database and needs the right to create roles (`CREATEROLE`), or the database's setup fails:
+
+```sh
+createuser --createrole --pwprompt glodrik
+createdb --owner=glodrik glodrik
+```
+
 Valkey is a single instance: the chart's own, which Kubernetes starts again if it fails, or an external one at one address.
 
 ```yaml
