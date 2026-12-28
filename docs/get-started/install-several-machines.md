@@ -46,6 +46,13 @@ For your own PostgreSQL, set `glodrik_database_url` and leave out `glodrik_datab
 glodrik_database_url: postgresql+psycopg://glodrik:{{ vault_db_password }}@/glodrik?host=db1.example.com:5432,db2.example.com:5432&target_session_attrs=read-write
 ```
 
+Its user must own the database and needs the right to create roles (`CREATEROLE`), or the database's setup fails:
+
+```sh
+createuser --createrole --pwprompt glodrik
+createdb --owner=glodrik glodrik
+```
+
 For your own Valkey or Sentinels, set `glodrik_valkey_url`, as described in [Environment variables](/administration/environment-variables). The installer then runs neither.
 
 If the database's machine uses other settings than the defaults, such as Docker or another account, give it the same `glodrik_container_engine`, `glodrik_user` and image registries in its own group's `vars`.
