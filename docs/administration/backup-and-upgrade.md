@@ -3,6 +3,8 @@ title: Back up, restore, and update
 description: Preserve the database and encryption key when moving or updating an installation.
 ---
 
+On Kubernetes or OpenShift, see [Back up](/get-started/install-kubernetes#back-up), [Restore](/get-started/install-kubernetes#restore) and [Update](/get-started/install-kubernetes#update) there. This page is for Podman and Docker.
+
 Run the commands on the host as the `glodrik` OS user, and the playbook as in [Install with Podman or Docker](/get-started/install). Set `XDG_RUNTIME_DIR=/run/user/$(id -u)` after switching to that account if its user systemd session is unavailable.
 
 ## Back up
