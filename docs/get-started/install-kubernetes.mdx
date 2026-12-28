@@ -114,7 +114,12 @@ worker:
 | `expose.type` | `route` on OpenShift, else `ingress` | `route`, `ingress`, or `none` to expose the Service `glodrik-proxy` (HTTP, port 8080) yourself |
 | `expose.ingress.className`, `.annotations`, `.tlsSecret` | | The Ingress. Without a TLS Secret, the controller's default certificate |
 | `expose.route.annotations` | a timeout of 10 minutes | The Route's annotations |
+| `hostRequests.enabled`, `.url`, `.tlsSecret` | off | From version 0.3.0: [host requests](/use/templates#let-hosts-request-runs) at `url`, with the certificate and key in the Secret `tlsSecret`. The proxy ends their TLS itself, for the hosts' client certificates |
+| `hostRequests.expose` | `route` on OpenShift, else `loadbalancer` | `route` (a passthrough Route for the host of `url`), `loadbalancer` (the Service `glodrik-host-requests` as a LoadBalancer), or `none` to expose that Service (port 8443) yourself |
+| `hostRequests.sourceRanges` | | With `loadbalancer`: the addresses (CIDR) that may connect |
 | `networkPolicies` | `true` | The network policies |
+
+Through a Route, Glodrik sees the router's address as the hosts' requests' source: let the templates use the address the host reports. A LoadBalancer keeps the hosts' addresses.
 
 On OpenShift, the Route uses the router's default certificate. If it's signed by the cluster's own CA, give the workers that CA in `worker.trustedCA`.
 
@@ -134,7 +139,7 @@ Instead of a volume, the Library's collections can go to an S3-compatible bucket
 
 Run two or more of each, and use an external PostgreSQL with failover, such as CloudNativePG. The chart's own PostgreSQL is a single instance.
 
-Valkey is a single instance: the chart's own, which Kubernetes starts again if it fails, or an external one at one address.
+The chart's own Valkey is a single instance, which Kubernetes starts again if it fails. For failover, use an external Valkey with Sentinel: from version 0.3.0, Glodrik asks the Sentinels for the primary, and again after a failover.
 
 ```yaml
 url: https://glodrik.example.com
@@ -162,7 +167,7 @@ library:
 | Value | Meaning |
 |---|---|
 | `postgresql.enabled`, `.existingSecret` | `false`, and a Secret in Glodrik's namespace with the key `database-url`: `postgresql+psycopg://user:password@host:5432/glodrik?sslmode=verify-full` |
-| `valkey.enabled`, `.existingSecret` | `false`, and a Secret with the key `valkey-url` (`rediss://...`), in both namespaces |
+| `valkey.enabled`, `.existingSecret` | `false`, and a Secret with the key `valkey-url`, in both namespaces: `rediss://:password@host:6379/0` for one Valkey, `valkeys+sentinel://:password@sentinel-1,sentinel-2,sentinel-3/mymaster` with Sentinel |
 
 Keep the Library in a bucket or on a `ReadWriteMany` volume.
 
@@ -252,7 +257,9 @@ Read the [release notes](/release-notes) and back up first. Then upgrade with th
 helm upgrade glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --version <version> -f values.yaml
 ```
 
-The first API to start brings the database up to date; the others wait for it. Workers get jobs only from an API of their own version: running jobs finish on the old workers, and new jobs wait for an updated one.
+The first API to start brings the database up to date; the others wait for it.
+
+From version 0.3.0, the pods of the previous release and the new one work side by side while Kubernetes replaces them: workers of the previous release keep getting jobs, and the features new in the update wait until every API and worker runs it. Meanwhile the Topology page names the update under way. An API host that's gone for good can be forgotten there, so its version no longer holds the new features back. Workers older than the previous release get no jobs until they're updated. The [release notes](/release-notes) say when all parts must be updated together, as from 0.2.2 to 0.3.0.
 
 ### Show the maintenance page
 

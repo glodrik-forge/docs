@@ -5,7 +5,7 @@ description: Check services and worker capacity, configure system settings, and 
 
 ## System settings
 
-Open **Settings** as a system administrator. Under **General**, **Public address** is the address users open, including the port. Notification links and the SSO callback use it. The installer sets it to `https://<name>:8443` from the name you gave at installation, so the field is locked there. To change it, set `glodrik_url` in the installer's inventory, [replace the certificate](/get-started/install#configure-https-trust) if the name changed, and run the playbook again. The other sections cover single sign-on, jobs and workers (timeouts, gateway certificate validity, the largest test run upload, masking patterns), monitoring with OpenTelemetry, and retention. A value set in the service's environment wins and locks its field; see [Environment variables](/administration/environment-variables).
+Open **Settings** as a system administrator. Under **General**, **Public address** is the address users open, including the port. Notification links and the SSO callback use it. The installer sets it to `https://<name>:8443` from the name you gave at installation, so the field is locked there. To change it, set `glodrik_url` in the installer's inventory, [replace the certificate](/get-started/install#configure-https-trust) if the name changed, and run the playbook again. The other sections cover single sign-on, jobs and workers (timeouts, gateway certificate validity, how long jobs get stored facts, the largest test run upload, masking patterns), monitoring with OpenTelemetry, and retention. A value set in the service's environment wins and locks its field; see [Environment variables](/administration/environment-variables).
 
 Use **Organization** for organization-level defaults, such as machine and Vault credentials, the execution environment, and Galaxy servers. Keep access grants scoped to the teams and resources that need them.
 
@@ -15,7 +15,7 @@ Use the [architecture diagram](/concepts/architecture) to identify which service
 
 `glodrikctl status`, run as root or as the `glodrik` user, shows whether each container runs. [Troubleshoot an instance](/administration/troubleshooting) has the logs, a shell beside a container, and what to check for common problems.
 
-Open **Topology** to inspect services, workers, brokers, and gateways. If jobs wait for capacity, check that a worker is online and review its running jobs. A worker of another version than Glodrik's shows **other version** and gets no jobs until it's updated, so update Glodrik and all its workers together. If environment startup fails, check whether the worker can pull the image and whether it has space to run it.
+Open **Topology** to inspect services, machines, workers, brokers, and gateways. If jobs wait for capacity, check that a worker is online and review its running jobs. A worker of another version than Glodrik's shows **other version** and gets no jobs until it's updated, so update Glodrik and all its workers together. If environment startup fails, check whether the worker can pull the image and whether it has space to run it.
 
 ## Set how many jobs run at a time
 
@@ -72,6 +72,8 @@ podman secret rm $(podman secret ls -q --filter name=glodrik-)
 rm -rf ~/.config/glodrik ~/.local/share/glodrik ~/.config/glodrikctl.conf
 ```
 
+On several machines, also remove the volume `glodrik-sentinel` where it exists. The database's own machine has no proxy socket and fewer volumes and networks: errors about those are harmless.
+
 With Docker:
 
 ```sh
@@ -81,4 +83,4 @@ rootlesskit rm -rf ~/.config/glodrik
 rm ~/.config/glodrikctl.conf
 ```
 
-Then, as root: `rm /usr/bin/glodrikctl`.
+Then, as root: `rm /usr/bin/glodrikctl` and, from version 0.3.0, `rm -r /etc/glodrik-installer`.

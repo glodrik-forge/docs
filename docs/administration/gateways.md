@@ -3,7 +3,7 @@ title: Set up an SSH gateway
 description: Reach inventory hosts that workers cannot access directly.
 ---
 
-Put the gateway on a Linux host that can reach the target hosts over SSH or, for [Windows](/use/windows), WinRM, not on the Glodrik host: Glodrik's containers can't reach their own host's address. The installer sets it up: in the inventory you installed Glodrik with, uncomment the group `glodrik_gateways`, replace `gateway.example.com` with the host's address, and run the playbook again.
+If only the other network may open connections to Glodrik's, use a [worker zone](/administration/worker-zones) instead. Put the gateway on a Linux host that can reach the target hosts over SSH or, for [Windows](/use/windows), WinRM, not on the Glodrik host: Glodrik's containers can't reach their own host's address. The installer sets it up: in the inventory you installed Glodrik with, uncomment the group `glodrik_gateways`, replace `gateway.example.com` with the host's address, and run the playbook again.
 
 ```sh
 ansible-playbook -i inventory.yml playbook.yml
@@ -29,7 +29,7 @@ With another firewall, allow inbound TCP 2222 from the Glodrik host only.
 ## Register and test it
 
 1. Without the installer's registration, in **Topology → Gateways**, choose **New gateway**. Enter a name, the owner, the gateway's address as the workers reach it, and port `2222`. If the workers reach this gateway only through another one, choose that one under **Reached through**.
-2. Assign it in the inventory where the target host's connection is configured.
+2. Assign it in the inventory where the target host's connection is configured, or set it in an inventory source with [`glodrik_gateway`](/use/inventories#credentials-and-gateways-from-a-source).
 3. Launch a test limited to one host and inspect its output.
 
 ## Watch its state
@@ -46,6 +46,10 @@ Every 15 seconds, each worker that runs playbooks checks the gateways it connect
 Hover over the state to see each worker's result, for example `connection refused`, `timed out` or `no SSH answer`. A gateway reached through another one has the state of that one. In the diagram, the line from a worker to a gateway is green when the worker reaches it and red when it doesn't.
 
 A job doesn't start if its worker can't reach a gateway the job's hosts use. It ends with an error that names the gateway.
+
+## Copy a gateway
+
+*Since Glodrik 0.3.0.* In the gateway's row under **Topology → Gateways**, select **More actions**, then **Copy**, and enter a name. The copy has the same address, port, and **Reached through**, or a group's members, and its form opens to change them.
 
 ## Use a gateway group
 
