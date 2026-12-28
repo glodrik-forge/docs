@@ -226,7 +226,7 @@ oc -n glodrik exec deploy/glodrik-api -- python3.15 -m glodrik_api ca-public-key
 
 ## Back up
 
-Back up the database, the Secret `glodrik` and the Library together. The Secret holds the key that decrypts stored credentials and the SSH CA:
+Back up the database, the Secret `glodrik`, the Library and your settings together. The Secret holds the key that decrypts stored credentials and the SSH CA:
 
 <Tabs syncKey="platform" param="platform">
   <Tab title="Kubernetes">
@@ -235,6 +235,8 @@ Back up the database, the Secret `glodrik` and the Library together. The Secret 
 umask 077
 kubectl -n glodrik exec glodrik-postgres-0 -- pg_dump -U glodrik -Fc glodrik > glodrik.dump
 kubectl -n glodrik get secret glodrik -o yaml > glodrik-secret.yaml
+helm get values glodrik -n glodrik -o yaml > glodrik-values.yaml
+kubectl -n glodrik exec deploy/glodrik-api -c api -- python3.15 -c 'import sys, tarfile; tarfile.open(fileobj=sys.stdout.buffer, mode="w|").add("/var/lib/glodrik/library", ".")' > glodrik-library.tar
 ```
 
   </Tab>
@@ -244,12 +246,122 @@ kubectl -n glodrik get secret glodrik -o yaml > glodrik-secret.yaml
 umask 077
 oc -n glodrik exec glodrik-postgres-0 -- pg_dump -U glodrik -Fc glodrik > glodrik.dump
 oc -n glodrik get secret glodrik -o yaml > glodrik-secret.yaml
+helm get values glodrik -n glodrik -o yaml > glodrik-values.yaml
+oc -n glodrik exec deploy/glodrik-api -c api -- python3.15 -c 'import sys, tarfile; tarfile.open(fileobj=sys.stdout.buffer, mode="w|").add("/var/lib/glodrik/library", ".")' > glodrik-library.tar
 ```
 
   </Tab>
 </Tabs>
 
-With an external PostgreSQL, back it up with its own tools. Back up the Library's volume `glodrik-library` with your storage's snapshots or backup tool, or the bucket.
+Also keep:
+
+- The version of Glodrik, which `helm list -n glodrik` shows.
+- The Secrets you created yourself, such as `glodrik-database` or the Ingress's certificate.
+
+With an external PostgreSQL, back it up with its own tools instead of `pg_dump`. With the Library in a bucket, back up the bucket instead of the last command. For a large Library, use your storage's snapshots of the volume `glodrik-library`.
+
+## Restore
+
+These steps restore a backup on a new cluster, with the same names for the namespaces and the Helm release. To go back to a backup in an existing installation, start at step 4: this deletes everything in its database that's newer than the backup.
+
+1. Create both namespaces, as in [Install and sign in](#install-and-sign-in).
+2. Create the Secret from the backup before you install the chart, which then keeps its passwords and keys. Do the same with the Secrets you created yourself.
+
+   <Tabs syncKey="platform" param="platform">
+     <Tab title="Kubernetes">
+
+   ```sh
+   kubectl apply -f glodrik-secret.yaml
+   ```
+
+     </Tab>
+     <Tab title="OpenShift">
+
+   ```sh
+   oc apply -f glodrik-secret.yaml
+   ```
+
+     </Tab>
+   </Tabs>
+
+3. Install the version the backup is from. This also creates the database roles that the dump needs:
+
+   ```sh
+   helm install glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --version <version> -f glodrik-values.yaml
+   ```
+
+4. Stop the API and the workers, and wait until they're gone:
+
+   <Tabs syncKey="platform" param="platform">
+     <Tab title="Kubernetes">
+
+   ```sh
+   helm upgrade glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --version <version> -f glodrik-values.yaml --set api.replicas=0 --set worker.replicas=0
+   kubectl -n glodrik wait --for=delete pod -l app.kubernetes.io/name=glodrik-api --timeout=5m
+   kubectl -n glodrik-jobs wait --for=delete pod -l app.kubernetes.io/name=glodrik-worker --timeout=10m
+   ```
+
+     </Tab>
+     <Tab title="OpenShift">
+
+   ```sh
+   helm upgrade glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --version <version> -f glodrik-values.yaml --set api.replicas=0 --set worker.replicas=0
+   oc -n glodrik wait --for=delete pod -l app.kubernetes.io/name=glodrik-api --timeout=5m
+   oc -n glodrik-jobs wait --for=delete pod -l app.kubernetes.io/name=glodrik-worker --timeout=10m
+   ```
+
+     </Tab>
+   </Tabs>
+
+5. Replace the database with the dump. For an external PostgreSQL, use its own tools:
+
+   <Tabs syncKey="platform" param="platform">
+     <Tab title="Kubernetes">
+
+   ```sh
+   kubectl -n glodrik exec glodrik-postgres-0 -- dropdb -U glodrik glodrik
+   kubectl -n glodrik exec glodrik-postgres-0 -- createdb -U glodrik glodrik
+   kubectl -n glodrik exec -i glodrik-postgres-0 -- pg_restore --exit-on-error -U glodrik -d glodrik < glodrik.dump
+   ```
+
+     </Tab>
+     <Tab title="OpenShift">
+
+   ```sh
+   oc -n glodrik exec glodrik-postgres-0 -- dropdb -U glodrik glodrik
+   oc -n glodrik exec glodrik-postgres-0 -- createdb -U glodrik glodrik
+   oc -n glodrik exec -i glodrik-postgres-0 -- pg_restore --exit-on-error -U glodrik -d glodrik < glodrik.dump
+   ```
+
+     </Tab>
+   </Tabs>
+
+6. Start the API and the workers again, then restore the Library, unless it's in a bucket:
+
+   <Tabs syncKey="platform" param="platform">
+     <Tab title="Kubernetes">
+
+   ```sh
+   helm upgrade glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --version <version> -f glodrik-values.yaml
+   kubectl -n glodrik rollout status deploy/glodrik-api
+   kubectl -n glodrik exec -i deploy/glodrik-api -c api -- python3.15 -c 'import sys, tarfile; tarfile.open(fileobj=sys.stdin.buffer, mode="r|").extractall("/var/lib/glodrik/library", filter="data")' < glodrik-library.tar
+   ```
+
+     </Tab>
+     <Tab title="OpenShift">
+
+   ```sh
+   helm upgrade glodrik oci://ghcr.io/glodrik-forge/charts/glodrik -n glodrik --version <version> -f glodrik-values.yaml
+   oc -n glodrik rollout status deploy/glodrik-api
+   oc -n glodrik exec -i deploy/glodrik-api -c api -- python3.15 -c 'import sys, tarfile; tarfile.open(fileobj=sys.stdin.buffer, mode="r|").extractall("/var/lib/glodrik/library", filter="data")' < glodrik-library.tar
+   ```
+
+     </Tab>
+   </Tabs>
+
+7. Sync the projects: the workers' copies aren't in the backup. Then check sign-in, with the passwords from the time of the backup, and run a job that uses a stored credential.
+
+To move to a newer version, [update](#update) after the restore.
 
 ## Update
 
