@@ -43,8 +43,11 @@ glodrik_database:
 For your own PostgreSQL, set `glodrik_database_url` and leave out `glodrik_database`. With several servers, libpq picks the one that takes writes:
 
 ```yaml
-glodrik_database_url: postgresql+psycopg://glodrik:{{ vault_db_password }}@/glodrik?host=db1.example.com:5432,db2.example.com:5432&target_session_attrs=read-write
+glodrik_database_url: postgresql+psycopg://glodrik:{{ vault_db_password }}@/glodrik?host=db1.example.com:5432&host=db2.example.com:5432&target_session_attrs=read-write&sslmode=verify-full
+glodrik_database_ca: /etc/pki/ca-trust/source/anchors/example-ca.pem
 ```
+
+`sslmode=verify-full` encrypts the connection and checks the servers' certificates and names. `glodrik_database_ca` is a PEM file on the Glodrik machines with the CA that signed them. If the password has special characters, percent-encode them.
 
 Its user must own the database and needs the right to create roles (`CREATEROLE`), or the database's setup fails:
 
